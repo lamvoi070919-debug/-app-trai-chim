@@ -262,6 +262,35 @@ function recordDailyInputChanges(){
  if(!Object.keys(entry.categories).length)delete db.dailyInputLog[date];
 }
 function cloneDb(value){return JSON.parse(JSON.stringify(value));}
+function pendingSyncStorageKey(){return 'pigeonFarmPendingSync_'+(currentUser?.uid||'local');}
+function mergePendingFarmData(remoteValue,pendingValue){
+ const remote=normalizeDb(remoteValue),pending=normalizeDb(pendingValue);
+ // Giữ toàn bộ bản ghi máy chủ; bản ghi có cùng ID trong gói chờ đồng bộ
+ // được cập nhật bằng phiên bản mới hơn trên thiết bị.
+ const mergeRows=(serverRows,localRows)=>{
+  const out=Array.isArray(serverRows)?serverRows.map(x=>({...x})):[];
+  const positions=new Map();
+  out.forEach((x,i)=>{if(x&&x.id!=null)positions.set(String(x.id),i);});
+  (Array.isArray(localRows)?localRows:[]).forEach((x,i)=>{
+   if(!x||typeof x!=='object')return;
+   const key=x.id!=null?String(x.id):null;
+   if(key!==null&&positions.has(key))out[positions.get(key)]={...out[positions.get(key)],...x};
+   else {const signature=key===null?JSON.stringify(x):null;if(signature===null||!out.some(y=>JSON.stringify(y)===signature)){if(key!==null)positions.set(key,out.length);out.push(x);}}
+  });
+  return out;
+ };
+ const merged={...remote,...pending};
+ const arrayKeys=['coops','supplementCare','incubations','incubationDrops','raisingProfiles','eggPhotoLogs','incidents','issues','eggs','pairings','chicks','chickDeaths','hatchDeaths','turnoverDeaths','transfers','sales','expenses','manureSales','incubationPlans','eggOutcomes','parentBlacklist'];
+ arrayKeys.forEach(key=>{merged[key]=mergeRows(remote[key],pending[key]);});
+ merged.prices={...(remote.prices||{}),...(pending.prices||{})};
+ merged.dailyInputLog={...(remote.dailyInputLog||{}),...(pending.dailyInputLog||{})};
+ merged.issueTracking={...(remote.issueTracking||{}),...(pending.issueTracking||{})};
+ return normalizeDb(merged);
+}
+function storePendingSync(snapshot){
+ try{localStorage.setItem(pendingSyncStorageKey(),JSON.stringify({farmDB:snapshot,updatedAt:new Date().toISOString()}));return true;}
+ catch(e){console.error('Không lưu được gói chờ đồng bộ:',e);return false;}
+}
 function save(){
  if(!db||!Array.isArray(db.coops))return Promise.reject(new Error('Dữ liệu không hợp lệ; đã dừng lưu để bảo vệ dữ liệu.'));
  reconcileSupplementCare();
@@ -270,8 +299,8 @@ function save(){
  for(const key of ['incubations','incubationDrops','eggs','transfers']) if(Array.isArray(snapshot[key])) snapshot[key]=snapshot[key].filter(x=>x._source!=='thao');
  try{localStorage.setItem(localKey,JSON.stringify(snapshot));lastSavedSnapshot=cloneDb(db);autoBackupLocal();}catch(e){setSync('Không lưu được bộ nhớ iPhone: '+e.message);}
  render();
- if(!cloudReady||!currentUser||!cloudRef){setSync('Chưa kết nối Firebase — dữ liệu tạm lưu trên iPhone.');return Promise.resolve();}
- saveQueue=saveQueue.then(()=>firestore.setDoc(cloudRef,{farmDB:snapshot,updatedAt:new Date().toISOString()})).then(()=>setSync('☁️ Đã đồng bộ Firebase lúc '+new Date().toLocaleTimeString('vi-VN'))).catch(e=>{setSync('Lỗi đồng bộ: '+friendlyError(e)+' · dữ liệu vẫn còn trên iPhone');console.error(e);});
+ if(!cloudReady||!currentUser||!cloudRef){storePendingSync(snapshot);setSync('Chưa kết nối Firebase — đã giữ thay đổi chờ đồng bộ trên iPhone.');return Promise.resolve();}
+ saveQueue=saveQueue.then(()=>firestore.setDoc(cloudRef,{farmDB:snapshot,updatedAt:new Date().toISOString()})).then(()=>{try{localStorage.removeItem(pendingSyncStorageKey());}catch(e){}setSync('☁️ Đã đồng bộ Firebase lúc '+new Date().toLocaleTimeString('vi-VN'));}).catch(e=>{storePendingSync(snapshot);setSync('Lỗi đồng bộ: '+friendlyError(e)+' · đã giữ thay đổi chờ đồng bộ trên iPhone');console.error(e);});
  return saveQueue;
 }
 function setSync(message){const el=$('syncStatus');if(el)el.textContent=message;}
@@ -1324,15 +1353,27 @@ async function startFirebase(){
    firestore={...storeMod,db:database};
    try{
     const snap=await storeMod.getDoc(cloudRef);
+    let pendingPackage=null;try{pendingPackage=JSON.parse(localStorage.getItem(pendingSyncStorageKey())||'null');}catch(e){pendingPackage=null;}
     if(snap.exists()){
      const remote=snap.data();
      if(!remote.farmDB)throw new Error('Tệp dữ liệu trên máy chủ không đúng cấu trúc. Không ghi đè dữ liệu.');
-     db=normalizeDb(remote.farmDB);localStorage.setItem(localKey,JSON.stringify(db));setSync('☁️ Đã tải dữ liệu từ Firebase.');
+     db=normalizeDb(remote.farmDB);
+     if(pendingPackage?.farmDB){
+      db=mergePendingFarmData(db,pendingPackage.farmDB);
+      await storeMod.setDoc(cloudRef,{farmDB:db,updatedAt:new Date().toISOString()});
+      localStorage.removeItem(pendingSyncStorageKey());
+      setSync('☁️ Đã khôi phục và đồng bộ các thay đổi đang chờ từ iPhone.');
+     }else setSync('☁️ Đã tải dữ liệu từ Firebase.');
+     localStorage.setItem(localKey,JSON.stringify(db));
     }else{
      let local=null;try{local=JSON.parse(localStorage.getItem(localKey)||localStorage.getItem('pigeonFarmDB')||'null')}catch(e){}
      db=normalizeDb(local||blank());
-     const hasData=!!(local&&(local.eggs?.length||local.pairings?.length||local.sales?.length||local.expenses?.length||local.incubations?.length||local.coops?.some(c=>c.status!=='Trống'||c.parents!=='Bình thường')));
-     if(hasData&&confirm('Tìm thấy dữ liệu cũ trên iPhone. Chuyển dữ liệu này lên Firebase để đồng bộ không?')){
+     if(pendingPackage?.farmDB)db=mergePendingFarmData(db,pendingPackage.farmDB);
+     const hasLocalData=!!(local&&(local.eggs?.length||local.pairings?.length||local.sales?.length||local.expenses?.length||local.incubations?.length||local.coops?.some(c=>c.status!=='Trống'||c.parents!=='Bình thường')));
+     if(pendingPackage?.farmDB){
+      await storeMod.setDoc(cloudRef,{farmDB:db,updatedAt:new Date().toISOString()});
+      localStorage.removeItem(pendingSyncStorageKey());setSync('☁️ Đã đồng bộ dữ liệu đang chờ trên iPhone lên Firebase.');
+     }else if(hasLocalData&&confirm('Tìm thấy dữ liệu cũ trên iPhone. Chuyển dữ liệu này lên Firebase để đồng bộ không?')){
       await storeMod.setDoc(cloudRef,{farmDB:db,updatedAt:new Date().toISOString()});setSync('☁️ Đã chuyển dữ liệu cũ lên Firebase.');
      }else setSync('Đã đăng nhập. Chưa có dữ liệu trên máy chủ; dữ liệu mới sẽ được đồng bộ khi lưu.');
      localStorage.setItem(localKey,JSON.stringify(db));
@@ -1343,5 +1384,5 @@ async function startFirebase(){
  }catch(e){$('loginPanel').style.display='block';$('mainApp').style.display='none';$('loginMessage').textContent='Không khởi tạo được Firebase: '+friendlyError(e);console.error(e)}
 }
 startFirebase();
-window.addEventListener('online',()=>{if(currentUser&&cloudReady)setSync('Đã có mạng. Các lần lưu tiếp theo sẽ đồng bộ Firebase.')});
+window.addEventListener('online',()=>{if(currentUser&&cloudReady){let pending=null;try{pending=JSON.parse(localStorage.getItem(pendingSyncStorageKey())||'null')}catch(e){}if(pending?.farmDB){db=mergePendingFarmData(db,pending.farmDB);save().then(()=>{if(!$('syncStatus')?.textContent.includes('Lỗi đồng bộ'))setSync('☁️ Đã đồng bộ các thay đổi sau khi có mạng trở lại.')});}else setSync('Đã có mạng. Các lần lưu tiếp theo sẽ đồng bộ Firebase.')}});
 </script></body></html>
