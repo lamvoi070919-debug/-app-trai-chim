@@ -3,852 +3,851 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Trại Bồ Câu">
-<title>Quản Lý Trại Bồ Câu - Bản Offline (1.800 Ô)</title>
+<title>TRẠI CHIM CÂU - Hệ thống quản lý 1.800 ô (Offline)</title>
 <style>
   :root {
-    --bg: #f4f6f9;
+    --primary: #15803d;
+    --primary-dark: #166534;
+    --primary-light: #dcfce7;
+    --bg: #f3f4f6;
     --card: #ffffff;
-    --primary: #1a73e8;
-    --primary-dark: #1557b0;
-    --success: #188038;
-    --warning: #f29900;
-    --danger: #d93025;
-    --purple: #8430ce;
-    --text: #202124;
-    --muted: #5f6368;
-    --border: #dadce0;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --info: #2563eb;
+    --purple: #7c3aed;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding-bottom: 80px;
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; padding-bottom: 60px;
   }
-  /* Ẩn màn hình đăng nhập, hiển thị trực tiếp ứng dụng */
-  #loginPanel { display: none !important; }
-  #mainApp { display: block !important; }
-
-  header {
-    background: var(--primary);
-    color: #fff;
-    padding: 12px 16px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  /* Header */
+  .header {
+    background: #ffffff; padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
   }
-  header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 40px; height: 40px; background: var(--primary-light); color: var(--primary);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .brand-title { font-weight: 800; color: var(--primary-dark); font-size: 16px; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .header-right { text-align: right; flex-shrink: 0; }
+  .date-str { font-size: 12px; color: var(--muted); font-weight: 500; }
   .offline-badge {
-    background: rgba(255,255,255,0.2);
-    padding: 4px 10px;
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 600;
+    display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
+    background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+    padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
   }
 
-  .tabs {
-    display: flex;
-    overflow-x: auto;
-    background: #fff;
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 48px;
-    z-index: 90;
+  /* Nav Tabs */
+  .nav-bar {
+    background: var(--primary); display: flex; overflow-x: auto; white-space: nowrap;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    scrollbar-width: none;
   }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab-btn {
-    flex: 0 0 auto;
-    padding: 12px 14px;
-    border: none;
-    background: none;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-    border-bottom: 3px solid transparent;
-    cursor: pointer;
-    white-space: nowrap;
+  .nav-bar::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    background: transparent; border: none; color: rgba(255,255,255,0.85);
+    padding: 12px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    border-bottom: 3px solid transparent; flex-shrink: 0;
   }
-  .tab-btn.active {
-    color: var(--primary);
-    border-bottom-color: var(--primary);
+  .nav-btn.active {
+    color: #ffffff; border-bottom-color: #ffffff; background: rgba(0,0,0,0.12);
   }
 
-  .container { max-width: 1100px; margin: 0 auto; padding: 12px; }
+  /* Container */
+  .container { max-width: 960px; margin: 0 auto; padding: 14px; }
   .section { display: none; }
   .section.active { display: block; }
+  .sec-title { font-size: 18px; font-weight: 800; color: #111827; margin: 0 0 4px; }
+  .sec-desc { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
 
-  .card {
-    background: var(--card);
-    border-radius: 10px;
-    padding: 14px;
-    margin-bottom: 12px;
-    border: 1px solid var(--border);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  /* Dashboard Cards */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px;
   }
-  .card-title { font-size: 15px; font-weight: 700; margin: 0 0 10px 0; color: var(--primary-dark); }
+  @media(min-width: 640px) { .stat-grid { grid-template-columns: repeat(3, 1fr); } }
+  .stat-card {
+    background: var(--card); border-radius: 12px; padding: 12px 14px;
+    border-top: 4px solid var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    cursor: pointer; transition: transform 0.1s;
+  }
+  .stat-card:active { transform: scale(0.98); }
+  .stat-card.amber { border-top-color: #f59e0b; }
+  .stat-card.blue { border-top-color: #2563eb; }
+  .stat-card.purple { border-top-color: #7c3aed; }
+  .stat-card.gray { border-top-color: #6b7280; }
+  .stat-card.teal { border-top-color: #0d9488; }
+  .stat-label { font-size: 12px; font-weight: 600; color: #4b5563; }
+  .stat-val { font-size: 24px; font-weight: 800; color: var(--primary); margin: 4px 0; }
+  .stat-card.amber .stat-val { color: #d97706; }
+  .stat-card.blue .stat-val { color: #2563eb; }
+  .stat-card.purple .stat-val { color: #7c3aed; }
+  .stat-card.gray .stat-val { color: #374151; }
+  .stat-card.teal .stat-val { color: #0f766e; }
+  .stat-hint { font-size: 11px; color: var(--muted); }
 
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-    gap: 8px;
-    margin-bottom: 12px;
+  /* Card Panel */
+  .panel {
+    background: var(--card); border-radius: 12px; padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 14px;
   }
-  .stat-box {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-    text-align: center;
-  }
-  .stat-val { font-size: 20px; font-weight: 800; color: var(--primary); }
-  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .panel-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; gap: 6px; }
 
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-    align-items: center;
-  }
-  input, select, textarea {
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 14px;
-    background: #fff;
-    color: var(--text);
-  }
-  button.btn {
-    padding: 8px 12px;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    background: var(--primary);
-    color: #fff;
-  }
-  button.btn-success { background: var(--success); }
-  button.btn-warning { background: var(--warning); color: #000; }
-  button.btn-danger { background: var(--danger); }
-  button.btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  /* Progress bars */
+  .prog-row { margin-bottom: 12px; }
+  .prog-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .prog-track { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s; }
 
-  /* Lưới 1800 ô chuồng */
+  /* Controls & Filters */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .input, .select {
+    padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px;
+    background: #fff; color: var(--text); outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--primary); }
+  .btn {
+    padding: 9px 13px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-outline { background: #fff; border: 1px solid #d1d5db; color: var(--text); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  /* Cage Grid */
   .cage-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-    gap: 6px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
   }
+  @media(min-width: 640px) { .cage-grid { grid-template-columns: repeat(10, 1fr); } }
   .cage-item {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 4px;
-    text-align: center;
-    background: #fff;
-    cursor: pointer;
-    user-select: none;
-    position: relative;
+    border-radius: 8px; padding: 7px 4px; text-align: center; border: 1px solid #e5e7eb;
+    background: #fff; cursor: pointer; position: relative; user-select: none;
   }
-  .cage-item.selected { outline: 2px solid var(--primary); background: #e8f0fe; }
-  .cage-num { font-weight: 700; font-size: 13px; }
-  .cage-tag { font-size: 10px; padding: 1px 4px; border-radius: 4px; margin-top: 3px; display: inline-block; font-weight: 600; }
-  .st-empty { background: #f1f3f4; color: #5f6368; }
-  .st-laying { background: #fef7e0; color: #b06000; }
-  .st-incubating { background: #e8f0fe; color: #1967d2; }
-  .st-feeding { background: #e6f4ea; color: #137333; }
-  .st-sick { background: #fce8e6; color: #c5221f; }
+  .cage-item.selected { outline: 3px solid #111827; z-index: 2; }
+  .cage-num { font-weight: 800; font-size: 12px; }
+  .cage-st { font-size: 10px; margin-top: 2px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cage-day { font-size: 9px; margin-top: 1px; opacity: 0.85; }
 
-  /* Tổ ấp & Ghép con */
-  .incPairGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 10px;
-  }
-  .incPairCard {
-    min-width: 0;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-    background: #fff;
-  }
-  .incPairTop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-  .incPairSlot { font-size: 17px; font-weight: 800; color: var(--primary-dark); }
-  .incPairDate { font-size: 11px; color: var(--muted); }
-  .incPairCount { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-  .incPairCount input { width: 54px !important; text-align: center; font-weight: 700; }
-  .incPairCard label { font-size: 11px; margin-bottom: 3px; display: block; color: var(--muted); }
-  .incPairCard textarea { width: 100%; min-height: 44px; font-size: 12px; }
-  .incPairCard .incPairAlert { color: #b42318; font-size: 12px; font-weight: 700; margin-top: 4px; }
-  .incPairActions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-  .incPairActions button { padding: 5px 8px; font-size: 12px; border-radius: 5px; border: 1px solid var(--border); background: #f8f9fa; cursor: pointer; }
+  /* Status Colors */
+  .st-trong { background: #f9fafb; color: #4b5563; border-color: #d1d5db; }
+  .st-chode { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+  .st-ap { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+  .st-apnuoicon { background: #f3e8ff; color: #6d28d9; border-color: #d8b4fe; }
+  .st-nuoicon { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
 
+  /* Table */
+  .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
-  th { background: #f8f9fa; font-weight: 700; }
-  .total-row td { font-weight: 700; background: #f1f3f4; }
-  .tableFilter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-
-  @media(max-width: 560px) {
-    .cage-grid { grid-template-columns: repeat(5, 1fr); }
-    .incPairGrid { grid-template-columns: 1fr; }
-  }
+  th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f9fafb; font-weight: 700; color: #374151; }
 
   /* Modal */
   .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.45);
-    z-index: 200;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: 14px;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    background: #fff;
-    border-radius: 12px;
-    width: 100%;
-    max-width: 440px;
-    padding: 16px;
-    max-height: 90vh;
-    overflow-y: auto;
+    background: #fff; border-radius: 14px; width: 100%; max-width: 460px;
+    max-height: 90vh; overflow-y: auto; padding: 16px;
   }
-  .form-group { margin-bottom: 10px; }
-  .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
-  .form-group input, .form-group select, .form-group textarea { width: 100%; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-title { font-size: 16px; font-weight: 800; }
+  .form-group { margin-bottom: 11px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #374151; }
+  .form-group .input, .form-group .select { width: 100%; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .badge { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+  .badge-warn { background: #fef3c7; color: #b45309; }
+  .badge-red { background: #fee2e2; color: #b91c1c; }
+  .badge-green { background: #dcfce7; color: #15803d; }
 </style>
 </head>
 <body>
 
-<div id="mainApp">
-  <header>
-    <h1>🕊️ Quản Lý Trại Bồ Câu (1.800 Ô)</h1>
-    <span class="offline-badge">Lưu Offline trên máy</span>
-  </header>
-
-  <nav class="tabs" id="navTabs">
-    <button class="tab-btn active" data-tab="tab-cages">1. Sơ Đồ 1.800 Ô</button>
-    <button class="tab-btn" data-tab="tab-incubate">2. Tổ Ấp & Soi Trứng</button>
-    <button class="tab-btn" data-tab="tab-feed">3. Nuôi Con & Bón Dặm</button>
-    <button class="tab-btn" data-tab="tab-finance">4. Bán Chim / Trứng / Chi Phí</button>
-    <button class="tab-btn" data-tab="tab-backup">5. Sao Lưu & Khôi Phục</button>
-  </nav>
-
-  <div class="container">
-    <!-- Thống kê tổng quan -->
-    <div class="stats-grid" id="summaryStats"></div>
-
-    <!-- TAB 1: SƠ ĐỒ 1800 Ô -->
-    <section id="tab-cages" class="section active">
-      <div class="card">
-        <div class="toolbar">
-          <select id="blockSelect" onchange="renderCages()">
-            <option value="1">Dãy 1 (Ô 1 - 300)</option>
-            <option value="2">Dãy 2 (Ô 301 - 600)</option>
-            <option value="3">Dãy 3 (Ô 601 - 900)</option>
-            <option value="4">Dãy 4 (Ô 901 - 1200)</option>
-            <option value="5">Dãy 5 (Ô 1201 - 1500)</option>
-            <option value="6">Dãy 6 (Ô 1501 - 1800)</option>
-          </select>
-          <select id="filterStatus" onchange="renderCages()">
-            <option value="all">Tất cả trạng thái</option>
-            <option value="empty">Ô trống</option>
-            <option value="laying">Đang đẻ</option>
-            <option value="incubating">Đang ấp</option>
-            <option value="feeding">Nuôi con</option>
-            <option value="sick">Cần theo dõi / Bệnh</option>
-          </select>
-          <input type="number" id="searchCageInput" placeholder="Tìm số ô (1-1800)..." style="width:150px;" oninput="jumpToCage()">
-        </div>
-
-        <!-- Thanh thao tác chọn nhanh hàng loạt -->
-        <div class="toolbar" style="background:#f8f9fa; padding:8px; border-radius:8px;">
-          <label style="font-size:13px; font-weight:600;">
-            <input type="checkbox" id="multiSelectMode" onchange="toggleMultiSelect()"> Chế độ chọn nhiều ô (<span id="selectedCount">0</span>)
-          </label>
-          <button class="btn btn-outline" onclick="clearSelection()">Bỏ chọn</button>
-          <select id="bulkStatusSelect">
-            <option value="">-- Cập nhật hàng loạt --</option>
-            <option value="laying">Chuyển: Đang đẻ</option>
-            <option value="incubating">Chuyển: Đang ấp (2 trứng)</option>
-            <option value="feeding">Chuyển: Nuôi con (2 con)</option>
-            <option value="empty">Chuyển: Ô trống</option>
-            <option value="sick">Chuyển: Cần theo dõi</option>
-          </select>
-          <button class="btn btn-success" onclick="applyBulkStatus()">Áp dụng</button>
-        </div>
-
-        <div class="cage-grid" id="cageGrid"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: TỔ ẤP & SOI TRỨNG -->
-    <section id="tab-incubate" class="section">
-      <div class="card">
-        <div class="card-title">Danh Sách Ô Đang Ấp Trứng (<span id="incCountTitle">0</span> ô)</div>
-        <div class="tableFilter">
-          <input type="text" id="incSearch" placeholder="Lọc theo số ô hoặc ghi chú..." oninput="renderIncubating()">
-          <select id="incFilterDays" onchange="renderIncubating()">
-            <option value="all">Tất cả ngày ấp</option>
-            <option value="candle">Đến ngày soi trứng (5-7 ngày)</option>
-            <option value="hatch">Sắp nở / Quá ngày (≥ 16 ngày)</option>
-          </select>
-        </div>
-        <div class="incPairGrid" id="incPairGrid"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: NUÔI CON & BÓN DẶM -->
-    <section id="tab-feed" class="section">
-      <div class="card">
-        <div class="card-title">Danh Sách Ô Đang Nuôi Con & Bón Dặm (<span id="feedCountTitle">0</span> ô)</div>
-        <div class="tableFilter">
-          <input type="text" id="feedSearch" placeholder="Lọc theo số ô hoặc ghi chú..." oninput="renderFeeding()">
-          <select id="feedFilterAge" onchange="renderFeeding()">
-            <option value="all">Tất cả độ tuổi chim non</option>
-            <option value="crop">Giai đoạn sữa diều (0 - 7 ngày)</option>
-            <option value="wean">Sắp xuất bán / Tách mẹ (≥ 22 ngày)</option>
-          </select>
-        </div>
-        <div class="incPairGrid" id="feedPairGrid"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: BÁN CHIM / TRỨNG / CHI PHÍ -->
-    <section id="tab-finance" class="section">
-      <div class="card">
-        <div class="card-title">Ghi Sổ Thu - Chi Nhanh</div>
-        <div class="toolbar">
-          <input type="date" id="txDate">
-          <select id="txType">
-            <option value="sell_pigeon">Thu: Bán chim ra ràng / giống</option>
-            <option value="sell_egg">Thu: Bán trứng</option>
-            <option value="expense_feed">Chi: Cám / Thức ăn</option>
-            <option value="expense_med">Chi: Thuốc / Vắc-xin</option>
-            <option value="expense_other">Chi: Khác</option>
-          </select>
-          <input type="number" id="txQty" placeholder="Số lượng" style="width:95px;">
-          <input type="number" id="txAmount" placeholder="Thành tiền (VNĐ)" style="width:140px;">
-          <input type="text" id="txNote" placeholder="Ghi chú khách hàng / loại..." style="flex:1; min-width:140px;">
-          <button class="btn btn-success" onclick="addTransaction()">+ Lưu giao dịch</button>
-        </div>
-      </div>
-
-      <div class="card" style="overflow-x:auto;">
-        <div class="card-title">Lịch Sử Thu Chi</div>
-        <table>
-          <thead>
-            <tr>
-              <th>Ngày</th>
-              <th>Loại</th>
-              <th>SL</th>
-              <th>Số tiền</th>
-              <th>Ghi chú</th>
-              <th>Xóa</th>
-            </tr>
-          </thead>
-          <tbody id="txTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB 5: SAO LƯU & KHÔI PHỤC -->
-    <section id="tab-backup" class="section">
-      <div class="card">
-        <div class="card-title">Sao Lưu & Đồng Bộ Dữ Liệu Offline</div>
-        <p style="font-size:13px; color:var(--muted); line-height:1.5;">
-          Dữ liệu hiện được lưu tự động trực tiếp trên trình duyệt của thiết bị này (không cần mạng Internet).
-          Để tránh mất dữ liệu khi xóa lịch sử duyệt web hoặc đổi điện thoại, hãy định kỳ xuất tệp sao lưu lưu vào Tệp (iCloud) hoặc gửi qua Zalo.
-        </p>
-        <div class="toolbar">
-          <button class="btn" onclick="exportJSON()">⬇️ Xuất file sao lưu (.JSON)</button>
-          <button class="btn btn-success" onclick="exportExcel()">📊 Xuất báo cáo Excel (.XLS)</button>
-        </div>
-        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
-        <div class="card-title">Khôi Phục Dữ Liệu Từ File JSON</div>
-        <div class="toolbar">
-          <input type="file" id="importFile" accept=".json">
-          <button class="btn btn-warning" onclick="importJSON()">⬆️ Nạp dữ liệu vào máy</button>
-        </div>
-        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
-        <button class="btn btn-danger" onclick="resetAllData()">⚠️ Xóa trắng toàn bộ dữ liệu để làm lại</button>
-      </div>
-    </section>
+<div class="header">
+  <div class="brand">
+    <div class="brand-icon">🕊️</div>
+    <div>
+      <div class="brand-title">TRẠI CHIM CÂU</div>
+      <div class="brand-sub">Hệ thống quản lý 1.800 ô</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="date-str" id="todayStr">--/--/----</div>
+    <div class="offline-badge">✅ Chế độ Offline (Lưu trên máy)</div>
   </div>
 </div>
 
-<!-- Modal chỉnh sửa chi tiết 1 ô chuồng -->
-<div class="modal-backdrop" id="cageModal">
-  <div class="modal">
-    <h3 style="margin-top:0;" id="modalTitle">Chi tiết Ô #1</h3>
-    <input type="hidden" id="modalCageId">
-    <div class="form-group">
-      <label>Trạng thái ô chuồng</label>
-      <select id="modalStatus">
-        <option value="empty">Ô trống</option>
-        <option value="laying">Đang đẻ</option>
-        <option value="incubating">Đang ấp trứng</option>
-        <option value="feeding">Đang nuôi con</option>
-        <option value="sick">Cần theo dõi / Bệnh</option>
+<div class="nav-bar">
+  <button class="nav-btn active" onclick="switchTab('tongquan', this)">⌂ Tổng quan</button>
+  <button class="nav-btn" onclick="switchTab('tiendo', this)">✓ Tiến độ nhập</button>
+  <button class="nav-btn" onclick="switchTab('quanlyo', this)">▦ Quản lý ô</button>
+  <button class="nav-btn" onclick="switchTab('toap', this)">🥚 Theo dõi tổ ấp</button>
+  <button class="nav-btn" onclick="switchTab('chimban', this)">💰 Chim bán & Chết</button>
+  <button class="nav-btn" onclick="switchTab('saoluu', this)">💾 Sao lưu JSON</button>
+</div>
+
+<div class="container">
+
+  <!-- TAB 1: TỔNG QUAN -->
+  <div id="tab-tongquan" class="section active">
+    <h2 class="sec-title">Tổng quan trại chim</h2>
+    <p class="sec-desc">Theo dõi nhanh tình trạng 1.800 ô và sản lượng trại (lưu trực tiếp trên iPhone).</p>
+
+    <div class="stat-grid">
+      <div class="stat-card" onclick="filterFromDash('ALL')">
+        <div class="stat-label">Tổng số ô</div>
+        <div class="stat-val" id="st-total">1.800</div>
+        <div class="stat-hint">Bấm xem danh sách mã ô</div>
+      </div>
+      <div class="stat-card amber" onclick="filterFromDash('ap')">
+        <div class="stat-label">Đang ấp</div>
+        <div class="stat-val" id="st-ap">0</div>
+        <div class="stat-hint">Bấm xem danh sách mã ô</div>
+      </div>
+      <div class="stat-card purple" onclick="filterFromDash('apnuoicon')">
+        <div class="stat-label">Ấp và nuôi con</div>
+        <div class="stat-val" id="st-apnuoicon">0</div>
+        <div class="stat-hint">Bấm xem danh sách mã ô</div>
+      </div>
+      <div class="stat-card blue" onclick="filterFromDash('nuoicon')">
+        <div class="stat-label">Đang nuôi con</div>
+        <div class="stat-val" id="st-nuoicon">0</div>
+        <div class="stat-hint">Bấm xem danh sách mã ô</div>
+      </div>
+      <div class="stat-card gray" onclick="filterFromDash('trong')">
+        <div class="stat-label">Trống</div>
+        <div class="stat-val" id="st-trong">1.800</div>
+        <div class="stat-hint">Bấm xem danh sách mã ô</div>
+      </div>
+      <div class="stat-card teal" onclick="filterFromDash('chode')">
+        <div class="stat-label">Chờ đẻ</div>
+        <div class="stat-val" id="st-chode">0</div>
+        <div class="stat-hint">Bấm xem danh sách mã ô</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">💀 Thống kê chim chết & Xuất bán</div>
+      <div class="row-2">
+        <div style="background:#fef2f2;padding:10px;border-radius:8px;">
+          <div style="font-size:12px;color:#991b1b;font-weight:600;">Tổng chim chết</div>
+          <div style="font-size:20px;font-weight:800;color:#dc2626;" id="dash-dead">0 con</div>
+        </div>
+        <div style="background:#ecfdf5;padding:10px;border-radius:8px;">
+          <div style="font-size:12px;color:#065f46;font-weight:600;">Tổng chim đã bán</div>
+          <div style="font-size:20px;font-weight:800;color:#059669;" id="dash-sold">0 con</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🔔 Cảnh báo công việc hôm nay</div>
+      <div id="dash-alerts" style="font-size:13px;color:#4b5563;">Chưa có tổ nào đến hạn soi trứng, nở hoặc xuất bán.</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: TIẾN ĐỘ NHẬP -->
+  <div id="tab-tiendo" class="section">
+    <h2 class="sec-title">Tiến độ nhập liệu 6 dãy chuồng</h2>
+    <p class="sec-desc">Mỗi dãy gồm 300 ô (tổng 1.800 ô). Kiểm tra tỷ lệ ô đã cập nhật trạng thái hoạt động.</p>
+    <div class="panel" id="progress-container"></div>
+  </div>
+
+  <!-- TAB 3: QUẢN LÝ Ô -->
+  <div id="tab-quanlyo" class="section">
+    <h2 class="sec-title">Quản lý 1.800 ô chuồng</h2>
+    <p class="sec-desc">Chạm vào từng ô để cập nhật, hoặc bật chọn nhiều ô để thao tác hàng loạt.</p>
+
+    <div class="toolbar">
+      <input type="number" id="search-cage" class="input" placeholder="Tìm số ô (1-1800)..." style="width:155px;" oninput="renderCages()">
+      <select id="filter-row" class="select" onchange="renderCages()">
+        <option value="1">Dãy 1 (Ô 1 - 300)</option>
+        <option value="2">Dãy 2 (Ô 301 - 600)</option>
+        <option value="3">Dãy 3 (Ô 601 - 900)</option>
+        <option value="4">Dãy 4 (Ô 901 - 1200)</option>
+        <option value="5">Dãy 5 (Ô 1201 - 1500)</option>
+        <option value="6">Dãy 6 (Ô 1501 - 1800)</option>
+        <option value="ALL">Tất cả 1.800 ô</option>
+      </select>
+      <select id="filter-status" class="select" onchange="renderCages()">
+        <option value="ALL">Tất cả trạng thái</option>
+        <option value="ap">Đang ấp</option>
+        <option value="apnuoicon">Ấp và nuôi con</option>
+        <option value="nuoicon">Đang nuôi con</option>
+        <option value="chode">Chờ đẻ</option>
+        <option value="trong">Trống</option>
+      </select>
+      <button class="btn btn-outline" id="btn-multi" onclick="toggleMultiSelect()">☑️ Chọn nhiều ô</button>
+    </div>
+
+    <div id="multi-bar" class="panel" style="display:none;background:#fefce8;border:1px solid #fde047;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span>Đã chọn: <strong id="multi-count">0</strong> ô</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-amber btn-sm" onclick="bulkStatus('ap')">Đang ấp</button>
+          <button class="btn btn-blue btn-sm" onclick="bulkStatus('nuoicon')">Nuôi con</button>
+          <button class="btn btn-primary btn-sm" onclick="bulkStatus('chode')">Chờ đẻ</button>
+          <button class="btn btn-outline btn-sm" onclick="bulkStatus('trong')">Trống</button>
+          <button class="btn btn-danger btn-sm" onclick="clearMulti()">Hủy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cage-grid" id="cage-grid"></div>
+  </div>
+
+  <!-- TAB 4: THEO DÕI TỔ ẤP -->
+  <div id="tab-toap" class="section">
+    <h2 class="sec-title">Theo dõi tổ ấp & Nuôi con</h2>
+    <p class="sec-desc">Tự động tính số ngày ấp / nuôi con từ ngày bắt đầu để nhắc soi trứng, nở và xuất bán.</p>
+
+    <div class="toolbar">
+      <select id="nest-filter" class="select" onchange="renderNests()">
+        <option value="ALL">Tất cả tổ đang ấp / nuôi con</option>
+        <option value="soi">Cần soi trứng (5 - 7 ngày ấp)</option>
+        <option value="sapno">Sắp nở (≥ 16 ngày ấp)</option>
+        <option value="xuatban">Đến lứa xuất bán (≥ 24 ngày nuôi)</option>
       </select>
     </div>
+
+    <div class="panel table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ô</th>
+            <th>Trạng thái</th>
+            <th>SL Trứng/Con</th>
+            <th>Số ngày</th>
+            <th>Cảnh báo</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="nest-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 5: CHIM BÁN & CHẾT -->
+  <div id="tab-chimban" class="section">
+    <h2 class="sec-title">Quản lý Chim bán & Thống kê chim chết</h2>
+    <p class="sec-desc">Ghi nhận các đợt xuất bán chim ra ràng, chim giống và hao hụt.</p>
+
+    <div class="panel">
+      <div class="panel-title">➕ Ghi nhận mới</div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Loại ghi nhận</label>
+          <select id="log-type" class="select">
+            <option value="ban">💰 Bán chim</option>
+            <option value="chet">💀 Chim chết</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ngày ghi nhận</label>
+          <input type="date" id="log-date" class="input">
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Số lượng (con)</label>
+          <input type="number" id="log-qty" class="input" placeholder="VD: 50">
+        </div>
+        <div class="form-group">
+          <label>Thành tiền (VNĐ - nếu bán)</label>
+          <input type="number" id="log-amount" class="input" placeholder="VD: 3500000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Ghi chú (mã ô, khách mua, nguyên nhân...)</label>
+        <input type="text" id="log-note" class="input" placeholder="VD: Bán chim ra ràng dãy 1-2">
+      </div>
+      <button class="btn btn-primary" onclick="addLog()">💾 Lưu ghi nhận</button>
+    </div>
+
+    <div class="panel table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ngày</th>
+            <th>Loại</th>
+            <th>SL</th>
+            <th>Số tiền</th>
+            <th>Ghi chú</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="log-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 6: SAO LƯU & KHÔI PHỤC JSON -->
+  <div id="tab-saoluu" class="section">
+    <h2 class="sec-title">Sao lưu & Khôi phục dữ liệu Offline</h2>
+    <p class="sec-desc">Toàn bộ dữ liệu được lưu an toàn trong bộ nhớ trình duyệt trên iPhone. Hãy xuất file JSON định kỳ để dự phòng.</p>
+
+    <div class="panel">
+      <div class="panel-title">📤 Xuất dữ liệu ra file</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="exportJSON()">⬇️ Tải file sao lưu (.JSON)</button>
+        <button class="btn btn-blue" onclick="exportCSV()">📊 Xuất bảng Excel (.CSV)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">📥 Nạp dữ liệu từ file JSON</div>
+      <p style="font-size:12px;color:#4b5563;margin-top:0;">Chọn file <code>.json</code> đã sao lưu trước đó để khôi phục toàn bộ thông tin 1.800 ô và lịch sử bán/chết.</p>
+      <input type="file" id="import-file" accept=".json,application/json" class="input" style="width:100%;margin-bottom:10px;">
+      <button class="btn btn-amber" onclick="importJSON()">⬆️ Khôi phục dữ liệu từ file</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL CHI TIẾT Ô -->
+<div class="modal-backdrop" id="cage-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-cage-title">Cập nhật Ô #1</div>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕ Đóng</button>
+    </div>
+    <input type="hidden" id="edit-cage-id">
     <div class="form-group">
-      <label>Ngày bắt đầu trạng thái (Đẻ / Ấp / Nở)</label>
-      <input type="date" id="modalStartDate">
+      <label>Trạng thái hiện tại</label>
+      <select id="edit-status" class="select">
+        <option value="trong">Trống</option>
+        <option value="chode">Chờ đẻ</option>
+        <option value="ap">Đang ấp</option>
+        <option value="apnuoicon">Ấp và nuôi con</option>
+        <option value="nuoicon">Đang nuôi con</option>
+      </select>
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>Số trứng đang ấp</label>
+        <input type="number" id="edit-eggs" class="input" min="0" max="10" value="0">
+      </div>
+      <div class="form-group">
+        <label>Số chim non đang nuôi</label>
+        <input type="number" id="edit-chicks" class="input" min="0" max="10" value="0">
+      </div>
     </div>
     <div class="form-group">
-      <label>Số lượng trứng hoặc chim non hiện có</label>
-      <input type="number" id="modalCount" min="0" max="6" value="2">
+      <label>Ngày bắt đầu ấp / nở</label>
+      <input type="date" id="edit-date" class="input">
     </div>
     <div class="form-group">
-      <label>Ghi chú (VD: Trứng soi có trống, ghép con từ ô 12, bón dặm...)</label>
-      <textarea id="modalNote" rows="3"></textarea>
+      <label>Ghi chú riêng cho ô này</label>
+      <input type="text" id="edit-note" class="input" placeholder="VD: Cặp bố mẹ Pháp thuần, trứng 2 cồ...">
     </div>
-    <div style="display:flex; gap:8px; justify-content:flex-end;">
-      <button class="btn btn-outline" onclick="closeModal()">Đóng</button>
-      <button class="btn btn-success" onclick="saveModalCage()">Lưu thay đổi</button>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="saveCage()">💾 Lưu thay đổi</button>
     </div>
   </div>
 </div>
 
 <script>
-  const STORAGE_KEY = 'pigeonFarmDB_offline_v1';
-  const TOTAL_CAGES = 1800;
+const STORAGE_KEY = 'trai_bo_cau_1800_offline_v1';
+const TOTAL_CAGES = 1800;
 
-  let db = {
-    cages: {},      // { "1": { status, startDate, count, note } }
-    transactions: []
-  };
+let appData = {
+  cages: {},
+  logs: []
+};
 
-  let selectedCages = new Set();
+let multiMode = false;
+let selectedCages = new Set();
 
-  function todayStr() {
-    const d = new Date();
-    const offset = d.getTimezoneOffset() * 60000;
-    return new Date(d.getTime() - offset).toISOString().split('T')[0];
-  }
+const STATUS_NAMES = {
+  trong: 'Trống',
+  chode: 'Chờ đẻ',
+  ap: 'Đang ấp',
+  apnuoicon: 'Ấp & nuôi con',
+  nuoicon: 'Đang nuôi con'
+};
 
-  function daysBetween(dateStr) {
-    if (!dateStr) return 0;
-    const start = new Date(dateStr + 'T00:00:00');
-    const now = new Date(todayStr() + 'T00:00:00');
-    return Math.max(0, Math.floor((now - start) / 86400000));
-  }
+function init() {
+  const days = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+  const now = new Date();
+  document.getElementById('todayStr').textContent =
+    `${days[now.getDay()]}, ${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+  document.getElementById('log-date').value = now.toISOString().split('T')[0];
 
-  function loadDB() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('pigeonFarmDB');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          db.cages = parsed.cages || {};
-          db.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-        }
+  loadData();
+  refreshAll();
+}
+
+function loadData() {
+  try {
+    // Kiểm tra dữ liệu đã lưu ở bản mới hoặc bản cũ trên localStorage
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('pigeonFarmData') || localStorage.getItem('traiChimData');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        appData.cages = parsed.cages || {};
+        appData.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
       }
-    } catch (e) {
-      console.error('Lỗi đọc dữ liệu localStorage:', e);
+    }
+  } catch (e) {
+    console.error('Lỗi đọc dữ liệu:', e);
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  } catch (e) {
+    alert('Bộ nhớ trình duyệt đầy, vui lòng xuất file JSON để sao lưu!');
+  }
+}
+
+function getCage(id) {
+  return appData.cages[id] || { status: 'trong', eggs: 0, chicks: 0, date: '', note: '' };
+}
+
+function daysBetween(dateStr) {
+  if (!dateStr) return 0;
+  const start = new Date(dateStr);
+  const now = new Date();
+  start.setHours(0,0,0,0);
+  now.setHours(0,0,0,0);
+  const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+  return diff >= 0 ? diff : 0;
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+  refreshAll();
+}
+
+function filterFromDash(status) {
+  const navBtn = document.querySelectorAll('.nav-btn')[2];
+  switchTab('quanlyo', navBtn);
+  document.getElementById('filter-row').value = 'ALL';
+  document.getElementById('filter-status').value = status;
+  renderCages();
+}
+
+function refreshAll() {
+  updateDashboard();
+  renderProgress();
+  renderCages();
+  renderNests();
+  renderLogs();
+}
+
+function updateDashboard() {
+  let counts = { trong: 0, chode: 0, ap: 0, apnuoicon: 0, nuoicon: 0 };
+  let alerts = [];
+
+  for (let i = 1; i <= TOTAL_CAGES; i++) {
+    const c = getCage(i);
+    const st = counts.hasOwnProperty(c.status) ? c.status : 'trong';
+    counts[st]++;
+
+    const d = daysBetween(c.date);
+    if ((st === 'ap' || st === 'apnuoicon') && d >= 5 && d <= 7) {
+      alerts.push(`Ô <strong>#${i}</strong>: Ấp ${d} ngày (cần soi trứng)`);
+    } else if ((st === 'ap' || st === 'apnuoicon') && d >= 16) {
+      alerts.push(`Ô <strong>#${i}</strong>: Ấp ${d} ngày (sắp nở)`);
+    } else if ((st === 'nuoicon' || st === 'apnuoicon') && d >= 24) {
+      alerts.push(`Ô <strong>#${i}</strong>: Nuôi con ${d} ngày (đến lứa xuất bán)`);
     }
   }
 
-  function saveDB() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    } catch (e) {
-      alert('Bộ nhớ trình duyệt đầy! Hãy xuất file JSON để sao lưu.');
-    }
-    renderAll();
-  }
+  document.getElementById('st-total').textContent = TOTAL_CAGES.toLocaleString('vi-VN');
+  document.getElementById('st-ap').textContent = counts.ap.toLocaleString('vi-VN');
+  document.getElementById('st-apnuoicon').textContent = counts.apnuoicon.toLocaleString('vi-VN');
+  document.getElementById('st-nuoicon').textContent = counts.nuoicon.toLocaleString('vi-VN');
+  document.getElementById('st-trong').textContent = counts.trong.toLocaleString('vi-VN');
+  document.getElementById('st-chode').textContent = counts.chode.toLocaleString('vi-VN');
 
-  function getCage(id) {
-    return db.cages[id] || { status: 'empty', startDate: '', count: 0, note: '' };
-  }
-
-  // Điều hướng Tab
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(btn.dataset.tab).classList.add('active');
-    });
+  let dead = 0, sold = 0;
+  appData.logs.forEach(l => {
+    if (l.type === 'chet') dead += Number(l.qty || 0);
+    if (l.type === 'ban') sold += Number(l.qty || 0);
   });
+  document.getElementById('dash-dead').textContent = dead.toLocaleString('vi-VN') + ' con';
+  document.getElementById('dash-sold').textContent = sold.toLocaleString('vi-VN') + ' con';
 
-  function renderSummary() {
-    let empty = 0, laying = 0, incubating = 0, feeding = 0, sick = 0, totalEggs = 0, totalSquabs = 0;
-    for (let i = 1; i <= TOTAL_CAGES; i++) {
-      const c = db.cages[i];
-      if (!c || c.status === 'empty') { empty++; continue; }
-      if (c.status === 'laying') { laying++; totalEggs += Number(c.count || 0); }
-      else if (c.status === 'incubating') { incubating++; totalEggs += Number(c.count || 0); }
-      else if (c.status === 'feeding') { feeding++; totalSquabs += Number(c.count || 0); }
-      else if (c.status === 'sick') { sick++; }
-    }
-    document.getElementById('summaryStats').innerHTML = `
-      <div class="stat-box"><div class="stat-val" style="color:#1967d2">${incubating}</div><div class="stat-lbl">Ô đang ấp (${totalEggs} trứng)</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#137333">${feeding}</div><div class="stat-lbl">Nuôi con (${totalSquabs} non)</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#b06000">${laying}</div><div class="stat-lbl">Ô đang đẻ</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#c5221f">${sick}</div><div class="stat-lbl">Cần theo dõi</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#5f6368">${empty}</div><div class="stat-lbl">Ô trống</div></div>
-    `;
+  const alertBox = document.getElementById('dash-alerts');
+  if (alerts.length === 0) {
+    alertBox.innerHTML = 'Chưa có tổ nào đến hạn soi trứng, nở hoặc xuất bán.';
+  } else {
+    alertBox.innerHTML = alerts.slice(0, 15).map(a => `<div style="padding:4px 0;border-bottom:1px dashed #e5e7eb;">• ${a}</div>`).join('') +
+      (alerts.length > 15 ? `<div style="margin-top:6px;color:#15803d;font-weight:600;">...và ${alerts.length - 15} ô khác trong mục Theo dõi tổ ấp.</div>` : '');
   }
+}
 
-  const STATUS_MAP = {
-    empty: { label: 'Trống', cls: 'st-empty' },
-    laying: { label: 'Đẻ', cls: 'st-laying' },
-    incubating: { label: 'Ấp', cls: 'st-incubating' },
-    feeding: { label: 'Nuôi con', cls: 'st-feeding' },
-    sick: { label: 'Theo dõi', cls: 'st-sick' }
-  };
-
-  function renderCages() {
-    const block = Number(document.getElementById('blockSelect').value);
-    const filter = document.getElementById('filterStatus').value;
-    const start = (block - 1) * 300 + 1;
-    const end = block * 300;
-    const grid = document.getElementById('cageGrid');
-    let html = '';
-
+function renderProgress() {
+  const container = document.getElementById('progress-container');
+  let html = '';
+  for (let r = 1; r <= 6; r++) {
+    const start = (r - 1) * 300 + 1;
+    const end = r * 300;
+    let activeCount = 0;
     for (let i = start; i <= end; i++) {
-      const c = getCage(i);
-      if (filter !== 'all' && c.status !== filter) continue;
-      const st = STATUS_MAP[c.status] || STATUS_MAP.empty;
-      const isSel = selectedCages.has(i) ? 'selected' : '';
-      const days = c.startDate && c.status !== 'empty' ? ` (${daysBetween(c.startDate)}n)` : '';
-      const cnt = c.count > 0 && c.status !== 'empty' ? ` · ${c.count}` : '';
-      html += `
-        <div class="cage-item ${isSel}" id="cage-${i}" onclick="onCageClick(${i})">
-          <div class="cage-num">#${i}</div>
-          <div class="cage-tag ${st.cls}">${st.label}${cnt}${days}</div>
+      if (getCage(i).status !== 'trong') activeCount++;
+    }
+    const pct = Math.round((activeCount / 300) * 100);
+    html += `
+      <div class="prog-row">
+        <div class="prog-head">
+          <span>Dãy ${r} (Ô ${start} - ${end})</span>
+          <span>${activeCount}/300 ô hoạt động (${pct}%)</span>
         </div>
-      `;
-    }
-    grid.innerHTML = html || '<div style="padding:12px;color:#666;">Không có ô nào khớp bộ lọc.</div>';
-    document.getElementById('selectedCount').textContent = selectedCages.size;
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  }
+  container.innerHTML = html;
+}
+
+function renderCages() {
+  const grid = document.getElementById('cage-grid');
+  const searchVal = document.getElementById('search-cage').value.trim();
+  const rowVal = document.getElementById('filter-row').value;
+  const statusVal = document.getElementById('filter-status').value;
+
+  let start = 1, end = TOTAL_CAGES;
+  if (rowVal !== 'ALL') {
+    const r = Number(rowVal);
+    start = (r - 1) * 300 + 1;
+    end = r * 300;
   }
 
-  function onCageClick(id) {
-    const multi = document.getElementById('multiSelectMode').checked;
-    if (multi) {
-      if (selectedCages.has(id)) selectedCages.delete(id);
-      else selectedCages.add(id);
-      renderCages();
-    } else {
-      openCageModal(id);
-    }
+  let items = [];
+  for (let i = start; i <= end; i++) {
+    if (searchVal && !String(i).includes(searchVal)) continue;
+    const c = getCage(i);
+    if (statusVal !== 'ALL' && c.status !== statusVal) continue;
+
+    const d = c.date ? daysBetween(c.date) : 0;
+    const isSel = selectedCages.has(i) ? 'selected' : '';
+    const dayText = (c.status !== 'trong' && c.date) ? `${d} ngày` : (c.note ? 'Có ghi chú' : '&nbsp;');
+
+    items.push(`
+      <div class="cage-item st-${c.status} ${isSel}" onclick="onCageClick(${i})">
+        <div class="cage-num">#${i}</div>
+        <div class="cage-st">${STATUS_NAMES[c.status] || 'Trống'}</div>
+        <div class="cage-day">${dayText}</div>
+      </div>
+    `);
   }
 
-  function toggleMultiSelect() {
-    if (!document.getElementById('multiSelectMode').checked) {
-      selectedCages.clear();
-      renderCages();
-    }
-  }
+  grid.innerHTML = items.length ? items.join('') : '<div style="grid-column:1/-1;text-align:center;padding:20px;color:#6b7280;">Không tìm thấy ô nào phù hợp bộ lọc.</div>';
+}
 
-  function clearSelection() {
-    selectedCages.clear();
+function onCageClick(id) {
+  if (multiMode) {
+    if (selectedCages.has(id)) selectedCages.delete(id);
+    else selectedCages.add(id);
+    document.getElementById('multi-count').textContent = selectedCages.size;
     renderCages();
+    return;
   }
+  openModal(id);
+}
 
-  function applyBulkStatus() {
-    const st = document.getElementById('bulkStatusSelect').value;
-    if (!st) return alert('Vui lòng chọn trạng thái cần áp dụng.');
-    if (selectedCages.size === 0) return alert('Chưa có ô nào được chọn.');
-    const today = todayStr();
-    selectedCages.forEach(id => {
-      if (st === 'empty') {
-        delete db.cages[id];
-      } else {
-        db.cages[id] = {
-          status: st,
-          startDate: today,
-          count: (st === 'incubating' || st === 'feeding') ? 2 : 1,
-          note: (db.cages[id] && db.cages[id].note) || ''
-        };
-      }
-    });
-    selectedCages.clear();
-    document.getElementById('bulkStatusSelect').value = '';
-    saveDB();
-  }
+function toggleMultiSelect() {
+  multiMode = !multiMode;
+  selectedCages.clear();
+  document.getElementById('multi-count').textContent = '0';
+  document.getElementById('multi-bar').style.display = multiMode ? 'block' : 'none';
+  document.getElementById('btn-multi').textContent = multiMode ? '✖ Thoát chọn nhiều' : '☑️ Chọn nhiều ô';
+  renderCages();
+}
 
-  function jumpToCage() {
-    const val = Number(document.getElementById('searchCageInput').value);
-    if (val >= 1 && val <= TOTAL_CAGES) {
-      const blk = Math.ceil(val / 300);
-      document.getElementById('blockSelect').value = String(blk);
-      document.getElementById('filterStatus').value = 'all';
-      renderCages();
-      const el = document.getElementById('cage-' + val);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.style.outline = '3px solid #d93025';
-      }
-    }
-  }
+function clearMulti() {
+  selectedCages.clear();
+  document.getElementById('multi-count').textContent = '0';
+  renderCages();
+}
 
-  function openCageModal(id) {
-    const c = getCage(id);
-    document.getElementById('modalCageId').value = id;
-    document.getElementById('modalTitle').textContent = 'Chi tiết Ô #' + id;
-    document.getElementById('modalStatus').value = c.status;
-    document.getElementById('modalStartDate').value = c.startDate || todayStr();
-    document.getElementById('modalCount').value = c.count || 2;
-    document.getElementById('modalNote').value = c.note || '';
-    document.getElementById('cageModal').classList.add('open');
-  }
-
-  function closeModal() {
-    document.getElementById('cageModal').classList.remove('open');
-  }
-
-  function saveModalCage() {
-    const id = Number(document.getElementById('modalCageId').value);
-    const status = document.getElementById('modalStatus').value;
-    if (status === 'empty') {
-      delete db.cages[id];
-    } else {
-      db.cages[id] = {
-        status,
-        startDate: document.getElementById('modalStartDate').value || todayStr(),
-        count: Number(document.getElementById('modalCount').value || 0),
-        note: document.getElementById('modalNote').value.trim()
-      };
-    }
-    closeModal();
-    saveDB();
-  }
-
-  function quickUpdateCage(id, patch) {
-    const cur = getCage(id);
-    const next = Object.assign({}, cur, patch);
-    if (next.status === 'empty') delete db.cages[id];
-    else db.cages[id] = next;
-    saveDB();
-  }
-
-  function renderIncubating() {
-    const q = (document.getElementById('incSearch').value || '').toLowerCase();
-    const fDays = document.getElementById('incFilterDays').value;
-    const list = [];
-    for (let i = 1; i <= TOTAL_CAGES; i++) {
-      const c = db.cages[i];
-      if (!c || c.status !== 'incubating') continue;
-      const d = daysBetween(c.startDate);
-      if (fDays === 'candle' && (d < 5 || d > 7)) continue;
-      if (fDays === 'hatch' && d < 16) continue;
-      if (q && !String(i).includes(q) && !(c.note || '').toLowerCase().includes(q)) continue;
-      list.push({ id: i, ...c, days: d });
-    }
-    list.sort((a, b) => b.days - a.days);
-    document.getElementById('incCountTitle').textContent = list.length;
-
-    const grid = document.getElementById('incPairGrid');
-    grid.innerHTML = list.map(item => {
-      let alertHtml = '';
-      if (item.days >= 17) alertHtml = `<div class="incPairAlert">⚠️ Đã ấp ${item.days} ngày - Kiểm tra nở!</div>`;
-      else if (item.days >= 5 && item.days <= 7) alertHtml = `<div class="incPairAlert" style="color:#1967d2;">🔦 Ngày ${item.days} - Đến lịch soi trứng</div>`;
-      return `
-        <div class="incPairCard">
-          <div class="incPairTop">
-            <span class="incPairSlot">Ô #${item.id}</span>
-            <span class="incPairDate">Ấp từ: ${item.startDate || '?'} (<b>${item.days} ngày</b>)</span>
-          </div>
-          <div class="incPairCount">
-            <span>Số trứng:</span>
-            <input type="number" min="0" max="4" value="${item.count}" onchange="quickUpdateCage(${item.id}, {count: Number(this.value)})">
-          </div>
-          <label>Ghi chú soi trứng / ghép trứng:</label>
-          <textarea onchange="quickUpdateCage(${item.id}, {note: this.value})">${item.note || ''}</textarea>
-          ${alertHtml}
-          <div class="incPairActions">
-            <button style="background:#e6f4ea;color:#137333;font-weight:700;" onclick="quickUpdateCage(${item.id}, {status:'feeding', startDate: todayStr()})">🐣 Chuyển Nuôi Con</button>
-            <button onclick="quickUpdateCage(${item.id}, {status:'empty', note:''})">Trứng hỏng / Trống</button>
-          </div>
-        </div>
-      `;
-    }).join('') || '<div style="color:#666;">Chưa có ô nào đang ấp trứng.</div>';
-  }
-
-  function renderFeeding() {
-    const q = (document.getElementById('feedSearch').value || '').toLowerCase();
-    const fAge = document.getElementById('feedFilterAge').value;
-    const list = [];
-    for (let i = 1; i <= TOTAL_CAGES; i++) {
-      const c = db.cages[i];
-      if (!c || c.status !== 'feeding') continue;
-      const d = daysBetween(c.startDate);
-      if (fAge === 'crop' && d > 7) continue;
-      if (fAge === 'wean' && d < 22) continue;
-      if (q && !String(i).includes(q) && !(c.note || '').toLowerCase().includes(q)) continue;
-      list.push({ id: i, ...c, days: d });
-    }
-    list.sort((a, b) => b.days - a.days);
-    document.getElementById('feedCountTitle').textContent = list.length;
-
-    const grid = document.getElementById('feedPairGrid');
-    grid.innerHTML = list.map(item => {
-      let alertHtml = '';
-      if (item.days >= 24) alertHtml = `<div class="incPairAlert" style="color:#137333;">✅ Chim non ${item.days} ngày - Sẵn sàng xuất bán!</div>`;
-      return `
-        <div class="incPairCard">
-          <div class="incPairTop">
-            <span class="incPairSlot">Ô #${item.id}</span>
-            <span class="incPairDate">Nở ngày: ${item.startDate || '?'} (<b>${item.days} ngày</b>)</span>
-          </div>
-          <div class="incPairCount">
-            <span>Số chim non:</span>
-            <input type="number" min="0" max="4" value="${item.count}" onchange="quickUpdateCage(${item.id}, {count: Number(this.value)})">
-          </div>
-          <label>Ghi chú ghép con / bón dặm:</label>
-          <textarea onchange="quickUpdateCage(${item.id}, {note: this.value})">${item.note || ''}</textarea>
-          ${alertHtml}
-          <div class="incPairActions">
-            <button style="background:#e8f0fe;color:#1967d2;font-weight:700;" onclick="sellFromCage(${item.id}, ${item.count})">💰 Xuất bán & Trả trống</button>
-            <button onclick="quickUpdateCage(${item.id}, {status:'laying', startDate: todayStr(), count:2})">🥚 Đẻ lứa mới</button>
-          </div>
-        </div>
-      `;
-    }).join('') || '<div style="color:#666;">Chưa có ô nào đang nuôi con.</div>';
-  }
-
-  function sellFromCage(id, qty) {
-    if (!confirm(`Xác nhận xuất bán ${qty} chim non tại Ô #${id} và chuyển về ô trống?`)) return;
-    db.transactions.unshift({
-      id: Date.now(),
-      date: todayStr(),
-      type: 'sell_pigeon',
-      qty: qty || 2,
-      amount: 0,
-      note: `Xuất bán từ Ô #${id}`
-    });
-    delete db.cages[id];
-    saveDB();
-  }
-
-  const TX_LABELS = {
-    sell_pigeon: 'Thu: Bán chim',
-    sell_egg: 'Thu: Bán trứng',
-    expense_feed: 'Chi: Thức ăn',
-    expense_med: 'Chi: Thuốc',
-    expense_other: 'Chi: Khác'
-  };
-
-  function addTransaction() {
-    const date = document.getElementById('txDate').value || todayStr();
-    const type = document.getElementById('txType').value;
-    const qty = Number(document.getElementById('txQty').value || 0);
-    const amount = Number(document.getElementById('txAmount').value || 0);
-    const note = document.getElementById('txNote').value.trim();
-    if (!amount && !qty) return alert('Vui lòng nhập số lượng hoặc số tiền.');
-    db.transactions.unshift({ id: Date.now(), date, type, qty, amount, note });
-    document.getElementById('txQty').value = '';
-    document.getElementById('txAmount').value = '';
-    document.getElementById('txNote').value = '';
-    saveDB();
-  }
-
-  function deleteTransaction(id) {
-    if (!confirm('Xóa giao dịch này?')) return;
-    db.transactions = db.transactions.filter(t => t.id !== id);
-    saveDB();
-  }
-
-  function renderTransactions() {
-    let totalIn = 0, totalOut = 0;
-    const rows = db.transactions.map(t => {
-      const isIncome = t.type.startsWith('sell_');
-      if (isIncome) totalIn += Number(t.amount || 0);
-      else totalOut += Number(t.amount || 0);
-      return `
-        <tr>
-          <td>${t.date}</td>
-          <td style="color:${isIncome ? '#137333' : '#c5221f'};font-weight:600;">${TX_LABELS[t.type] || t.type}</td>
-          <td>${t.qty || '-'}</td>
-          <td>${Number(t.amount || 0).toLocaleString('vi-VN')} đ</td>
-          <td>${t.note || ''}</td>
-          <td><button onclick="deleteTransaction(${t.id})" style="border:none;background:none;color:#d93025;cursor:pointer;">✕</button></td>
-        </tr>
-      `;
-    }).join('');
-
-    document.getElementById('txTableBody').innerHTML = rows + `
-      <tr class="total-row">
-        <td colspan="3">Tổng Thu: ${totalIn.toLocaleString('vi-VN')} đ | Tổng Chi: ${totalOut.toLocaleString('vi-VN')} đ</td>
-        <td colspan="3">Lãi ròng: ${(totalIn - totalOut).toLocaleString('vi-VN')} đ</td>
-      </tr>
-    `;
-  }
-
-  function exportJSON() {
-    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `TraiBoCau_Offline_${todayStr()}.json`;
-    a.click();
-  }
-
-  function importJSON() {
-    const file = document.getElementById('importFile').files[0];
-    if (!file) return alert('Vui lòng chọn file .JSON trước.');
-    const reader = new FileReader();
-    reader.onload = e => {
-      try {
-        const parsed = JSON.parse(e.target.result);
-        if (!parsed || typeof parsed !== 'object') throw new Error('File không hợp lệ');
-        db.cages = parsed.cages || {};
-        db.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-        saveDB();
-        alert('Khôi phục dữ liệu thành công!');
-      } catch (err) {
-        alert('Lỗi đọc file JSON: ' + err.message);
-      }
+function bulkStatus(newStatus) {
+  if (selectedCages.size === 0) return alert('Vui lòng chạm chọn ít nhất 1 ô!');
+  const today = new Date().toISOString().split('T')[0];
+  selectedCages.forEach(id => {
+    const old = getCage(id);
+    appData.cages[id] = {
+      ...old,
+      status: newStatus,
+      date: newStatus === 'trong' ? '' : (old.date || today),
+      eggs: newStatus === 'trong' ? 0 : old.eggs,
+      chicks: newStatus === 'trong' ? 0 : old.chicks
     };
-    reader.readAsText(file);
-  }
+  });
+  saveData();
+  toggleMultiSelect();
+  refreshAll();
+}
 
-  function exportExcel() {
-    let html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>';
-    html += '<h3>DANH SÁCH Ô CHUỒNG ĐANG HOẠT ĐỘNG</h3><table border="1"><tr><th>Số Ô</th><th>Trạng Thái</th><th>Ngày Bắt Đầu</th><th>Số Lượng</th><th>Ghi Chú</th></tr>';
-    for (let i = 1; i <= TOTAL_CAGES; i++) {
-      const c = db.cages[i];
-      if (!c || c.status === 'empty') continue;
-      html += `<tr><td>${i}</td><td>${(STATUS_MAP[c.status]||{}).label || c.status}</td><td>${c.startDate||''}</td><td>${c.count||0}</td><td>${c.note||''}</td></tr>`;
+function openModal(id) {
+  const c = getCage(id);
+  document.getElementById('edit-cage-id').value = id;
+  document.getElementById('modal-cage-title').textContent = `Cập nhật Ô #${id}`;
+  document.getElementById('edit-status').value = c.status || 'trong';
+  document.getElementById('edit-eggs').value = c.eggs || 0;
+  document.getElementById('edit-chicks').value = c.chicks || 0;
+  document.getElementById('edit-date').value = c.date || new Date().toISOString().split('T')[0];
+  document.getElementById('edit-note').value = c.note || '';
+  document.getElementById('cage-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('cage-modal').classList.remove('open');
+}
+
+function saveCage() {
+  const id = Number(document.getElementById('edit-cage-id').value);
+  const status = document.getElementById('edit-status').value;
+  appData.cages[id] = {
+    status: status,
+    eggs: status === 'trong' ? 0 : Number(document.getElementById('edit-eggs').value || 0),
+    chicks: status === 'trong' ? 0 : Number(document.getElementById('edit-chicks').value || 0),
+    date: status === 'trong' ? '' : document.getElementById('edit-date').value,
+    note: document.getElementById('edit-note').value.trim()
+  };
+  saveData();
+  closeModal();
+  refreshAll();
+}
+
+function renderNests() {
+  const tbody = document.getElementById('nest-tbody');
+  const filter = document.getElementById('nest-filter').value;
+  let rows = [];
+
+  for (let i = 1; i <= TOTAL_CAGES; i++) {
+    const c = getCage(i);
+    if (!['ap', 'apnuoicon', 'nuoicon'].includes(c.status)) continue;
+    const d = daysBetween(c.date);
+
+    if (filter === 'soi' && !( (c.status === 'ap' || c.status === 'apnuoicon') && d >= 5 && d <= 7 )) continue;
+    if (filter === 'sapno' && !( (c.status === 'ap' || c.status === 'apnuoicon') && d >= 16 )) continue;
+    if (filter === 'xuatban' && !( (c.status === 'nuoicon' || c.status === 'apnuoicon') && d >= 24 )) continue;
+
+    let warn = '<span class="badge badge-green">Bình thường</span>';
+    if ((c.status === 'ap' || c.status === 'apnuoicon') && d >= 16) warn = '<span class="badge badge-red">Sắp nở</span>';
+    else if ((c.status === 'ap' || c.status === 'apnuoicon') && d >= 5 && d <= 7) warn = '<span class="badge badge-warn">Soi trứng</span>';
+    else if ((c.status === 'nuoicon' || c.status === 'apnuoicon') && d >= 24) warn = '<span class="badge badge-red">Xuất bán</span>';
+
+    rows.push(`
+      <tr>
+        <td><strong>#${i}</strong></td>
+        <td>${STATUS_NAMES[c.status]}</td>
+        <td>${c.eggs || 0} trứng / ${c.chicks || 0} con</td>
+        <td><strong>${d}</strong> ngày</td>
+        <td>${warn}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="openModal(${i})">Sửa</button></td>
+      </tr>
+    `);
+  }
+  tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6" style="text-align:center;color:#6b7280;padding:16px;">Không có tổ nào trong danh sách này.</td></tr>';
+}
+
+function addLog() {
+  const type = document.getElementById('log-type').value;
+  const date = document.getElementById('log-date').value;
+  const qty = Number(document.getElementById('log-qty').value || 0);
+  const amount = Number(document.getElementById('log-amount').value || 0);
+  const note = document.getElementById('log-note').value.trim();
+
+  if (!qty || qty <= 0) return alert('Vui lòng nhập số lượng chim hợp lệ!');
+  appData.logs.unshift({ id: Date.now(), type, date, qty, amount, note });
+  saveData();
+  document.getElementById('log-qty').value = '';
+  document.getElementById('log-amount').value = '';
+  document.getElementById('log-note').value = '';
+  refreshAll();
+}
+
+function deleteLog(id) {
+  if (!confirm('Xóa dòng ghi nhận này?')) return;
+  appData.logs = appData.logs.filter(l => l.id !== id);
+  saveData();
+  refreshAll();
+}
+
+function renderLogs() {
+  const tbody = document.getElementById('log-tbody');
+  if (!appData.logs.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#6b7280;padding:16px;">Chưa có dữ liệu chim bán hoặc chim chết.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = appData.logs.map(l => `
+    <tr>
+      <td>${l.date || ''}</td>
+      <td>${l.type === 'ban' ? '<span class="badge badge-green">Bán chim</span>' : '<span class="badge badge-red">Chim chết</span>'}</td>
+      <td><strong>${l.qty}</strong></td>
+      <td>${l.amount ? Number(l.amount).toLocaleString('vi-VN') + 'đ' : '-'}</td>
+      <td>${l.note || ''}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="deleteLog(${l.id})">Xóa</button></td>
+    </tr>
+  `).join('');
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `trai_bo_cau_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function exportCSV() {
+  let csv = '\uFEFFMa_O,Trang_Thai,So_Trung,So_Chim_Non,Ngay_Bat_Dau,Ghi_Chu\n';
+  for (let i = 1; i <= TOTAL_CAGES; i++) {
+    const c = getCage(i);
+    if (c.status === 'trong' && !c.note) continue;
+    csv += `${i},"${STATUS_NAMES[c.status]}",${c.eggs||0},${c.chicks||0},"${c.date||''}","${(c.note||'').replace(/"/g,'""')}"\n`;
+  }
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `danh_sach_o_chim_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+function importJSON() {
+  const fileInput = document.getElementById('import-file');
+  if (!fileInput.files || !fileInput.files[0]) return alert('Vui lòng chọn tệp .JSON trước!');
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && parsed.cages) {
+        appData.cages = parsed.cages;
+        appData.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+        saveData();
+        refreshAll();
+        alert('✅ Đã khôi phục dữ liệu thành công!');
+      } else {
+        alert('❌ File JSON không đúng định dạng dữ liệu trại chim!');
+      }
+    } catch (err) {
+      alert('❌ Lỗi đọc file JSON: ' + err.message);
     }
-    html += '</table></body></html>';
-    const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `BaoCao_TraiBoCau_${todayStr()}.xls`;
-    a.click();
-  }
+  };
+  reader.readAsText(fileInput.files[0]);
+}
 
-  function resetAllData() {
-    if (!confirm('CẢNH BÁO: Toàn bộ dữ liệu 1.800 ô và thu chi sẽ bị xóa sạch. Bạn chắc chắn chứ?')) return;
-    db = { cages: {}, transactions: [] };
-    saveDB();
-  }
-
-  function renderAll() {
-    renderSummary();
-    renderCages();
-    renderIncubating();
-    renderFeeding();
-    renderTransactions();
-  }
-
-  // Khởi chạy ứng dụng ngay lập tức ở chế độ Offline
-  document.getElementById('txDate').value = todayStr();
-  loadDB();
-  renderAll();
+init();
 </script>
 </body>
 </html>
