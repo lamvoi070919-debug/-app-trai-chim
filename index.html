@@ -1238,20 +1238,11 @@ function exportExcelWorkbook(){
 $('excelBtn').onclick=exportExcelWorkbook;
 $('exportBtn').onclick=()=>{let rows=[['Nhóm','Ngày','Mã ô/Thông tin','Số lượng','Chi tiết']];db.eggs.forEach(x=>rows.push(['Trứng',x.date1||x.date2,x.slot,+x.count1 + +x.count2,`Q1 ${x.date1}; Q2 ${x.date2}`]));(db.incidents||[]).forEach(x=>rows.push(['Sự cố',x.date,x.slot,x.count,`${x.type}; ${x.parents||''}; ${x.action||''}; ${x.note||''}`]));(db.issues||[]).forEach(x=>rows.push(['Cảnh báo',x.date,x.slot,issueStatusName(x.status),`${issueTypeName(x.type)}; ${x.reporter||''}; ${x.action||''}; ${x.note||''}`]));db.incubationDrops.forEach(x=>rows.push(['Bỏ ấp',x.date,x.slots.join(' '),x.slots.length,x.note||'']));db.pairings.forEach(x=>rows.push(['Ghép con',x.date,x.slots.join(' '),x.birds,`${x.nests} tổ`]));db.chicks.forEach(x=>rows.push(['Chim con',x.date,x.pairId,x.alive+x.dead,`Sống ${x.alive}; chết ${x.dead}; ${x.reason}`]));(db.chickDeaths||[]).forEach(x=>rows.push(['Chim con chết tại ô',x.date,x.slot,x.count,`${x.reason||''}; ${x.note||''}`]));(db.hatchDeaths||[]).forEach(x=>rows.push(['Chim nở nhưng chết',x.date,x.slot||'',x.count,`${x.reason||''}; ${x.note||''}`]));(db.turnoverDeaths||[]).forEach(x=>rows.push(['Chim chết khi đảo tổ',x.date,'Không xác định tổ',x.count,`Nhóm tuổi: ${x.ageGroup||'Chưa phân loại'}; ${x.reason||''}; ${x.note||''}`]));db.transfers.forEach(x=>rows.push(['Chuyển tổ',x.date,`${x.from} -> ${x.to}`,x.birds,x.note]));db.sales.forEach(x=>rows.push(['Bán',x.date,'Loại '+x.grade,x.qty,money(x.amount)]));db.manureSales.forEach(x=>rows.push(['Doanh thu phân chim',x.date,'Toàn trại','',money(x.amount)]));db.expenses.forEach(x=>rows.push(['Chi phí: '+x.category,x.date,x.name,x.qty,`${x.unit}; đơn giá ${x.price}; thành tiền ${x.amount}; ${x.note}`]));download('bao-cao-trai-chim.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8')};
 function backupPayload(){return {format:'pigeon-farm-backup',version:4,createdAt:new Date().toISOString(),farmDB:JSON.parse(JSON.stringify(db)),thaoDB:thaoLiveData?JSON.parse(JSON.stringify(thaoLiveData)):null,notes:'Dữ liệu App Thảo là bản sao chỉ đọc mà App chính nhận được tại thời điểm sao lưu.'}}
-function downloadBackup(){const payload=backupPayload();download('sao-luu-trai-chim-'+today()+'.json',JSON.stringify(payload,null,2),'application/json');$('backupStatus')&&($('backupStatus').textContent='Đã tạo file sao lưu lúc '+new Date().toLocaleString('vi-VN'));}
-function restoreFromFile(file){if(!file)return;const reader=file.text();reader.then(async raw=>{const parsed=JSON.parse(raw),x=parsed?.farmDB||parsed;if(!x||!Array.isArray(x.coops)||!Array.isArray(x.pairings)||!Array.isArray(x.eggs))throw new Error('Cấu trúc file không hợp lệ');if(!confirm('Trước khi khôi phục, app sẽ lưu bản dự phòng hiện tại trên thiết bị. Khôi phục sẽ thay dữ liệu App chính hiện tại bằng dữ liệu trong file. Bản dữ liệu App Thảo sẽ không bị ghi đè. Tiếp tục?'))return;await offlinePut('preRestore-'+Date.now(),backupPayload());db=normalizeDb(x);lastSavedSnapshot=cloneDb(db);save().then(()=>{alert('Đã khôi phục dữ liệu App chính. Ứng dụng hoạt động độc lập, không kết nối App Thảo.');});}).catch(err=>{if(err?.message)alert('Không khôi phục được: '+err.message);else alert('Tệp sao lưu không hợp lệ.');}).finally(()=>{const a=$('restoreFile'),b=$('settingsRestoreFile');if(a)a.value='';if(b)b.value='';});}
-$('backupBtn').onclick=downloadBackup;$('settingsBackupBtn').onclick=downloadBackup;
-$('settingsExcelBtn').onclick=exportExcelWorkbook;
-$('restoreFile').onchange=e=>restoreFromFile(e.target.files[0]);$('settingsRestoreFile').onchange=e=>restoreFromFile(e.target.files[0]);
-async function restoreFromExcel(file){if(!file)return;try{const raw=await file.text(),doc=new DOMParser().parseFromString(raw,'application/xml');if(doc.querySelector('parsererror'))throw new Error('File không phải sổ Excel XML do App xuất.');const sheets=[...doc.getElementsByTagNameNS('*','Worksheet')];const target=sheets.find(x=>(x.getAttribute('ss:Name')||x.getAttribute('Name')||'')==='Du lieu khoi phuc');if(!target)throw new Error('Không tìm thấy trang “Du lieu khoi phuc”. Hãy dùng file Excel sao lưu đầy đủ do App xuất.');const rows=[...target.getElementsByTagNameNS('*','Row')].slice(1);const chunks=rows.map(row=>{const cells=[...row.getElementsByTagNameNS('*','Data')];return cells[1]?.textContent||'';});const payload=JSON.parse(chunks.join(''));const x=payload?.farmDB;if(!x||!Array.isArray(x.coops)||!Array.isArray(x.eggs)||!Array.isArray(x.pairings))throw new Error('Dữ liệu trong Excel không đúng cấu trúc sao lưu.');if(!confirm('Khôi phục toàn bộ App chính từ file Excel? App sẽ lưu bản dự phòng hiện tại trên iPhone trước. Ứng dụng hoạt động độc lập, không kết nối App Thảo. Tiếp tục?'))return;await offlinePut('preExcelRestore-'+Date.now(),backupPayload());db=normalizeDb(x);lastSavedSnapshot=cloneDb(db);if($('coopProfileId'))$('coopProfileId').value='';save().then(()=>{alert('Đã khôi phục dữ liệu App chính từ Excel. Ứng dụng hoạt động độc lập, không kết nối App Thảo.');});}catch(err){alert('Không khôi phục được Excel: '+(err?.message||'File không hợp lệ.'));}finally{if($('settingsExcelRestoreFile'))$('settingsExcelRestoreFile').value='';}}
-$('settingsExcelRestoreFile').onchange=e=>restoreFromExcel(e.target.files[0]);
-$('clearBtn').onclick=()=>{if(confirm('Bạn chắc chắn muốn xóa toàn bộ dữ liệu đã nhập? Hãy tải sao lưu trước.')){db=blank();save()}};
-setDefaults();toggleCoopChickFields();render();
-
-
 // ===== CHẾ ĐỘ OFFLINE: IndexedDB là kho dữ liệu chính trên iPhone =====
 const OFFLINE_DB_NAME='PigeonFarmOfflineDB';
 const OFFLINE_STORE='records';
+let offlineSaveQueue=Promise.resolve();
+
 function openOfflineDB(){
  return new Promise((resolve,reject)=>{
   if(!('indexedDB' in window)){reject(new Error('Trình duyệt không hỗ trợ IndexedDB'));return;}
@@ -1279,6 +1270,15 @@ async function offlinePut(key,value){
   tx.onabort=()=>{const e=tx.error||new Error('Giao dịch lưu bị hủy');d.close();reject(e);};
  });
 }
+function offlineDataScore(value){
+ if(!value||!Array.isArray(value.coops))return -1;
+ let score=0;
+ const arrays=['supplementCare','incubations','incubationDrops','raisingProfiles','eggPhotoLogs','incidents','issues','eggs','pairings','chicks','chickDeaths','hatchDeaths','turnoverDeaths','transfers','sales','expenses','manureSales','incubationPlans','eggOutcomes','parentBlacklist'];
+ for(const key of arrays)if(Array.isArray(value[key]))score+=value[key].length*10;
+ score+=(value.coops||[]).filter(c=>c&&(c.status&&c.status!=='Trống'||c.parents&&c.parents!=='Bình thường'||c.baseInfo||c.quickNotes?.length||c.note)).length;
+ score+=Object.keys(value.dailyInputLog||{}).length*3;
+ return score;
+}
 function legacyLocalData(){
  const keys=[];
  try{
@@ -1295,16 +1295,6 @@ function legacyLocalData(){
  candidates.sort((a,b)=>(b.key==='pigeonFarmDB')-(a.key==='pigeonFarmDB')||b.score-a.score);
  return candidates[0]||null;
 }
-function offlineDataScore(value){
- if(!value||!Array.isArray(value.coops))return -1;
- let score=0;
- const arrays=['supplementCare','incubations','incubationDrops','raisingProfiles','eggPhotoLogs','incidents','issues','eggs','pairings','chicks','chickDeaths','hatchDeaths','turnoverDeaths','transfers','sales','expenses','manureSales','incubationPlans','eggOutcomes','parentBlacklist'];
- for(const key of arrays)if(Array.isArray(value[key]))score+=value[key].length*10;
- score+=(value.coops||[]).filter(c=>c&&(c.status&&c.status!=='Trống'||c.parents&&c.parents!=='Bình thường'||c.baseInfo||c.quickNotes?.length||c.note)).length;
- score+=Object.keys(value.dailyInputLog||{}).length*3;
- return score;
-}
-let offlineSaveQueue=Promise.resolve();
 function save(){
  if(!db||!Array.isArray(db.coops)){
   const err=new Error('Dữ liệu không hợp lệ; đã dừng lưu để bảo vệ dữ liệu.');
@@ -1348,6 +1338,62 @@ function save(){
   return offlineSaveQueue;
  }catch(err){setSync('LỖI LƯU DỮ LIỆU: '+(err?.message||err));showSaveToast('✕ Lưu thất bại: '+(err?.message||err),'error');return Promise.reject(err);}
 }
+
+function downloadBackup(){const payload=backupPayload();download('sao-luu-trai-chim-'+today()+'.json',JSON.stringify(payload,null,2),'application/json');$('backupStatus')&&($('backupStatus').textContent='Đã tạo file sao lưu lúc '+new Date().toLocaleString('vi-VN'));}
+function restoreFromFile(file){
+ if(!file)return;
+ file.text().then(async raw=>{
+  const parsed=JSON.parse(raw);
+  const x=parsed?.farmDB||parsed;
+  if(!x||!Array.isArray(x.coops)||!Array.isArray(x.pairings)||!Array.isArray(x.eggs))throw new Error('Cấu trúc file không hợp lệ');
+  if(!confirm('Trước khi khôi phục, app sẽ lưu bản dự phòng hiện tại trên thiết bị. Khôi phục sẽ thay dữ liệu App chính hiện tại bằng dữ liệu trong file. Bản dữ liệu App Thảo sẽ không bị ghi đè. Tiếp tục?'))return;
+  try{await offlinePut('preRestore-'+Date.now(),backupPayload());}catch(_){}
+  db=normalizeDb(x);
+  if($('coopProfileId'))$('coopProfileId').value='';
+  await save();
+  alert('Đã khôi phục dữ liệu App chính. Ứng dụng hoạt động độc lập, không kết nối App Thảo.');
+ }).catch(err=>{
+  if(err?.message)alert('Không khôi phục được: '+err.message);
+  else alert('Tệp sao lưu không hợp lệ.');
+ }).finally(()=>{
+  const a=$('restoreFile'),b=$('settingsRestoreFile');
+  if(a)a.value='';if(b)b.value='';
+ });
+}
+if($('backupBtn'))$('backupBtn').onclick=downloadBackup;
+if($('settingsBackupBtn'))$('settingsBackupBtn').onclick=downloadBackup;
+if($('settingsExcelBtn'))$('settingsExcelBtn').onclick=exportExcelWorkbook;
+if($('restoreFile'))$('restoreFile').onchange=e=>restoreFromFile(e.target.files[0]);
+if($('settingsRestoreFile'))$('settingsRestoreFile').onchange=e=>restoreFromFile(e.target.files[0]);
+
+async function restoreFromExcel(file){
+ if(!file)return;
+ try{
+  const raw=await file.text(),doc=new DOMParser().parseFromString(raw,'application/xml');
+  if(doc.querySelector('parsererror'))throw new Error('File không phải sổ Excel XML do App xuất.');
+  const sheets=[...doc.getElementsByTagNameNS('*','Worksheet')];
+  const target=sheets.find(x=>(x.getAttribute('ss:Name')||x.getAttribute('Name')||'')==='Du lieu khoi phuc');
+  if(!target)throw new Error('Không tìm thấy trang “Du lieu khoi phuc”. Hãy dùng file Excel sao lưu đầy đủ do App xuất.');
+  const rows=[...target.getElementsByTagNameNS('*','Row')].slice(1);
+  const chunks=rows.map(row=>{const cells=[...row.getElementsByTagNameNS('*','Data')];return cells[1]?.textContent||'';});
+  const payload=JSON.parse(chunks.join(''));
+  const x=payload?.farmDB;
+  if(!x||!Array.isArray(x.coops)||!Array.isArray(x.eggs)||!Array.isArray(x.pairings))throw new Error('Dữ liệu trong Excel không đúng cấu trúc sao lưu.');
+  if(!confirm('Khôi phục toàn bộ App chính từ file Excel? App sẽ lưu bản dự phòng hiện tại trên iPhone trước. Ứng dụng hoạt động độc lập, không kết nối App Thảo. Tiếp tục?'))return;
+  try{await offlinePut('preExcelRestore-'+Date.now(),backupPayload());}catch(_){}
+  db=normalizeDb(x);
+  if($('coopProfileId'))$('coopProfileId').value='';
+  await save();
+  alert('Đã khôi phục dữ liệu App chính từ Excel. Ứng dụng hoạt động độc lập, không kết nối App Thảo.');
+ }catch(err){
+  alert('Không khôi phục được Excel: '+(err?.message||'File không hợp lệ.'));
+ }finally{
+  if($('settingsExcelRestoreFile'))$('settingsExcelRestoreFile').value='';
+ }
+}
+if($('settingsExcelRestoreFile'))$('settingsExcelRestoreFile').onchange=e=>restoreFromExcel(e.target.files[0]);
+if($('clearBtn'))$('clearBtn').onclick=()=>{if(confirm('Bạn chắc chắn muốn xóa toàn bộ dữ liệu đã nhập? Hãy tải sao lưu trước.')){db=blank();save();}};
+
 async function bootOffline(){
  $('mainApp').style.display='block';
  try{
@@ -1356,7 +1402,6 @@ async function bootOffline(){
   const legacy=legacyLocalData();
   const legacyCandidate=legacy?.value?.farmDB||legacy?.value||null;
   const idbScore=offlineDataScore(idbCandidate),legacyScore=offlineDataScore(legacyCandidate);
-  // Không để một bản IndexedDB trắng ban đầu che mất dữ liệu đã lưu dự phòng trong Safari.
   let candidate=idbCandidate,source='IndexedDB';
   const idbSavedAt=stored?.savedAt||'';
   const legacyIsNewer=!!(legacyCandidate&&legacy?.savedAt&&idbSavedAt&&legacy.savedAt>idbSavedAt);
@@ -1393,5 +1438,4 @@ async function bootOffline(){
  }
 }
 bootOffline();
-
 </script></body></html>
