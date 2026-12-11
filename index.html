@@ -450,6 +450,10 @@ function renderCoopRecentHistory(){
  const count=$('coopRecentHistoryCount');if(count)count.textContent=`Hiển thị ${Math.min(rows.length,30)} lần lưu gần nhất.`;
 }
 function render(){
+if(!applyingSaleReset&&applyCompletedSaleResets()){
+ applyingSaleReset=true;
+ save().finally(()=>{applyingSaleReset=false;});
+}
 // Giao diện khởi tạo dữ liệu nền đã được ẩn theo yêu cầu; dữ liệu baseInfo cũ vẫn được giữ nguyên.
 if($('supplementRows'))renderSupplementCare();
 
@@ -1013,17 +1017,50 @@ function saleBatchRows(){
  const byId=new Map(rows.map(x=>[String(x.pairId)+'|'+x.slot,x]));
  // Giao dịch mới có pairId được gắn chính xác; giao dịch cũ chỉ có mã ô được phân bổ FIFO theo ngày ghép, không sửa bản ghi cũ.
  const legacy=[];
+ const allocateSale=(target,qty,date)=>{
+  const amount=Math.max(0,Number(qty)||0);if(!target||!amount)return;
+  target.sold+=amount;
+  target.saleAllocations=target.saleAllocations||[];
+  target.saleAllocations.push({date:String(date||''),qty:amount});
+ };
  (db.sales||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).forEach(sale=>{
   const qty=Math.max(0,Number(sale.qty)||0),slot=String(sale.slot||'').padStart(3,'0');if(!qty||!slot||!sale.slot)return;
-  if(sale.pairId){const target=byId.get(String(sale.pairId)+'|'+slot);if(target)target.sold+=qty;else legacy.push({sale,qty,slot});}
+  if(sale.pairId){const target=byId.get(String(sale.pairId)+'|'+slot);if(target)allocateSale(target,qty,sale.date);else legacy.push({sale,qty,slot});}
   else legacy.push({sale,qty,slot});
  });
  legacy.forEach(item=>{
   let left=item.qty;const candidates=rows.filter(x=>x.slot===item.slot&&x.date<=String(item.sale.date||'')).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  for(const row of candidates){if(left<=0)break;const room=Math.max(0,row.expected-row.sold),take=Math.min(room,left);row.sold+=take;left-=take;}
+  for(const row of candidates){if(left<=0)break;const room=Math.max(0,row.expected-row.sold),take=Math.min(room,left);allocateSale(row,take,item.sale.date);left-=take;}
  });
- rows.forEach(x=>{x.remaining=Math.max(0,x.expected-x.sold);});
+ rows.forEach(x=>{
+  x.remaining=Math.max(0,x.expected-x.sold);
+  let cumulative=0;x.soldAt='';
+  (x.saleAllocations||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).some(item=>{
+   cumulative+=Math.max(0,Number(item.qty)||0);
+   if(cumulative>=x.expected){x.soldAt=String(item.date||'');return true;}
+   return false;
+  });
+  delete x.saleAllocations;
+ });
  return rows;
+}
+let applyingSaleReset=false;
+function applyCompletedSaleResets(rows=saleBatchRows()){
+ const grouped=new Map();
+ rows.forEach(row=>{if(!grouped.has(row.slot))grouped.set(row.slot,[]);grouped.get(row.slot).push(row);});
+ let changed=false;
+ grouped.forEach((slotRows,slot)=>{
+  const latest=slotRows[slotRows.length-1];
+  if(!latest||latest.remaining!==0||!latest.soldAt||daysBetween(latest.soldAt,today())<2)return;
+  const c=(db.coops||[]).find(item=>String(item.id).padStart(3,'0')===slot);if(!c)return;
+  const batchKey=[latest.pairId,slot,latest.soldAt,latest.expected].join('|');
+  if(c.saleAutoResetBatchId===batchKey)return;
+  c.status='Chờ đẻ';c.chickCount=0;c.chickAge='';c.statusManual=true;
+  c.saleAutoResetBatchId=batchKey;c.saleAutoResetAt=today();c.saleAutoResetSaleDate=latest.soldAt;
+  c.operationalNote=[c.operationalNote,'Tự động chuyển Chờ đẻ sau 2 ngày kể từ khi bán hết chim con ('+latest.soldAt+').'].filter(Boolean).join(' · ');
+  changed=true;
+ });
+ return changed;
 }
 function nextSaleMonday(fromDate=today()){const d=new Date(fromDate+'T12:00:00'),day=d.getDay();d.setDate(d.getDate()+(day===5?3:(8-day)%7||7));return d.toISOString().slice(0,10)}
 function saleWeekStage(){const d=new Date(today()+'T12:00:00'),day=d.getDay();if(day===1)return 'Thứ Hai · Chốt danh sách xuất bán trong tuần';if(day===2)return 'Thứ Ba · Kiểm tra các ô chưa bán hết';if(day===3)return 'Thứ Tư · Tiếp tục theo dõi số chim còn lại';if(day===4)return 'Thứ Năm · Đóng đợt đang hoạt động, lưu ở lịch sử';return day===5?'Thứ Sáu · Lập danh sách dự kiến bán cho thứ Hai tuần tới':day===6?'Thứ Bảy · Theo dõi danh sách đã lập cho thứ Hai':'Chủ Nhật · Rà soát danh sách chuẩn bị bán thứ Hai';}
