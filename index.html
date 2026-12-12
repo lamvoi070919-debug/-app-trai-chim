@@ -1,4 +1,4 @@
-<!-- APP_BUILD: 2026-12-06-fix-coop-count-cache-v4 -->
+<!-- APP_BUILD: 2026-12-12-pairing-postcheck-v5 -->
 <!doctype html>
 <html lang="vi">
 <head>
@@ -75,7 +75,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 .incPairActions button{padding:5px 7px;font-size:11px;margin:0}
 .incPairStatus{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}.incPairStatus button{padding:5px 7px;font-size:11px;background:#eef4ef;color:#355b42;border:1px solid #d5e3d8}.incPairStatus button.selected{background:#197a3d;color:#fff;border-color:#197a3d}.incPairStatus button.attention{background:#fff1d6;color:#875400;border-color:#e8c77e}.incPairStatus button.attention.selected{background:#c83b36;color:#fff;border-color:#c83b36}.incPairStatusText{font-size:11px;color:var(--muted)}
 .incPairEmpty{grid-column:1/-1;padding:12px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:13px}
-@media(max-width:560px){.incPairGrid{grid-template-columns:1fr;gap:6px}.incPairCard{padding:8px;gap:5px}.incPairCard textarea{min-height:38px}}
+.postCheckBox{min-width:190px;display:grid;gap:5px}
+.postCheckBox select{padding:6px 8px;font-size:12px}
+.postCheckLog{font-size:11px;color:#8a2c24;background:#fff5f4;border:1px solid #f2cbc8;border-radius:7px;padding:4px 6px}
+@media(max-width:560px){.incPairGrid{grid-template-columns:1fr;gap:6px}.incPairCard{padding:8px;gap:5px}.incPairCard textarea{min-height:38px}.postCheckBox{min-width:165px}}
 </style>
 </head>
 <body>
@@ -130,14 +133,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 
 <section class="page" id="eggs"><h1>Theo dõi trứng</h1><p class="sub">Ghi riêng ngày đẻ quả 1, quả 2 và số lượng trứng theo từng ô.</p>
 <div class="card"><form id="eggForm"><div class="fields"><div><label>Mã ô</label><input id="eggSlot" required placeholder="001"></div><div><label>Ngày đẻ quả 1</label><input id="egg1Date" type="date"></div><div><label>Ngày đẻ quả 2</label><input id="egg2Date" type="date"></div><div><label>Số trứng quả 1</label><input id="egg1Count" type="number" min="0" value="1"></div><div><label>Số trứng quả 2</label><input id="egg2Count" type="number" min="0" value="1"></div><div><label>Ghi chú</label><input id="eggNote"></div></div><div class="actions"><button>Lưu lần đẻ</button></div></form></div>
-<div class="card"><div class="row"><h2>Thống kê trứng theo tháng</h2><input id="eggMonth" type="month"></div><div id="eggTotals" class="notice"></div><div class="tablewrap"><table><thead><tr><th>Mã ô</th><th>Ngày quả 1</th><th>SL quả 1</th><th>Ngày quả 2</th><th>SL quả 2</th><th>Tổng</th><th>Thao tác</th></tr></thead><tbody id="eggRows"></tbody></table></div></div><div class="card"><h2>🥚 Trứng trắng / trứng chết lắc</h2><p class="hint">Ghi nhận riêng từng lần kiểm tra. Dữ liệu này không thay đổi lịch sử đẻ trứng cũ.</p><form id="eggOutcomeForm"><div class="fields"><div><label>Ngày kiểm tra</label><input id="eggOutcomeDate" type="date" required></div><div><label>Mã ô</label><input id="eggOutcomeSlot" inputmode="numeric" placeholder="001" required></div><div><label>Loại trứng</label><select id="eggOutcomeType"><option value="white">Trứng trắng</option><option value="dead">Trứng chết lắc</option></select></div><div><label>Số lượng</label><input id="eggOutcomeCount" type="number" min="1" step="1" value="1" required></div><div><label>Ghi chú</label><input id="eggOutcomeNote" placeholder="Ghi chú (không bắt buộc)"></div></div><div class="actions"><button type="submit" id="eggOutcomeSaveBtn">Lưu ghi nhận</button><button type="button" class="secondary" id="eggOutcomeCancelBtn" style="display:none" onclick="resetEggOutcomeForm()">Hủy sửa</button></div></form></div><div class="card"><div class="row"><h2>Thống kê trứng trắng / trứng chết lắc</h2><input id="eggOutcomeMonth" type="month" aria-label="Lọc tháng"></div><div id="eggOutcomeTotals" class="notice"></div><div class="tablewrap"><table><thead><tr><th>Mã ô</th><th>Trứng trắng</th><th>Trứng chết lắc</th><th>Tổng</th><th>Đánh giá</th><th>Chi tiết</th></tr></thead><tbody id="eggOutcomeSlotRows"></tbody></table></div><div id="eggOutcomeGrandTotal" class="notice"></div></div><div class="card"><h2>Danh sách ghi nhận theo tháng</h2><div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Mã ô</th><th>Loại</th><th>Số lượng</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody id="eggOutcomeRows"></tbody></table></div></div><div class="card"><h2>🔎 Chi tiết lịch sử theo ô</h2><div id="eggOutcomeDetail" class="notice">Bấm mã ô hoặc nút Chi tiết để xem lịch sử các ngày đã kiểm tra.</div><div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Loại</th><th>Số lượng</th><th>Ghi chú</th></tr></thead><tbody id="eggOutcomeDetailRows"></tbody></table></div></div><div class="card"><h2>🚩 Chú ý / lọc loại</h2><p class="hint">Đề xuất lọc loại khi có từ 2 trứng trắng trở lên trong mỗi tháng ở 2 tháng liên tiếp. Nếu mỗi tháng chỉ có 1 trứng trắng thì tiếp tục theo dõi, không tự động loại. Trứng chết lắc 2–3 quả được đưa vào diện theo dõi, không tự động loại.</p><div id="eggOutcomeAlerts" class="notice"></div><div class="tablewrap"><table><thead><tr><th>Mã ô</th><th>Diễn biến</th><th>Đề xuất</th><th>Lịch sử</th></tr></thead><tbody id="eggOutcomeAlertRows"></tbody></table></div></div></section>
+<div class="card"><div class="row"><h2>Thống kê trứng theo tháng</h2><input id="eggMonth" type="month"></div><div id="eggTotals" class="notice"></div><div class="tablewrap"><table><thead><tr><th>Mã ô</th><th>Ngày quả 1</th><th>SL quả 1</th><th>Ngày quả 2</th><th>SL quả 2</th><th>Tổng</th><th>Thao tác</th></tr></thead><tbody id="eggRows"></tbody></table></div></div><div class="card"><h2>🥚 Trứng trắng / trứng chết lắc</h2><p class="hint">Ghi nhận riêng từng lần kiểm tra. Dữ liệu này không thay đổi lịch sử đẻ trứng cũ.</p><form id="eggOutcomeForm"><div class="fields"><div><label>Ngày kiểm tra</label><input type="date" id="eggOutcomeDate" required></div><div><label>Mã ô</label><input id="eggOutcomeSlot" inputmode="numeric" placeholder="001" required></div><div><label>Loại trứng</label><select id="eggOutcomeType"><option value="white">Trứng trắng</option><option value="dead">Trứng chết lắc</option></select></div><div><label>Số lượng</label><input type="number" min="1" step="1" value="1" required></div><div><label>Ghi chú</label><input id="eggOutcomeNote" placeholder="Ghi chú (không bắt buộc)"></div></div><div class="actions"><button type="submit" id="eggOutcomeSaveBtn">Lưu ghi nhận</button><button type="button" class="secondary" id="eggOutcomeCancelBtn" style="display:none" onclick="resetEggOutcomeForm()">Hủy sửa</button></div></form></div><div class="card"><div class="row"><h2>Thống kê trứng trắng / trứng chết lắc</h2><input type="month" id="eggOutcomeMonth" aria-label="Lọc tháng"></div><div id="eggOutcomeTotals" class="notice"></div><div class="tablewrap"><table><thead><tr><th>Mã ô</th><th>Trứng trắng</th><th>Trứng chết lắc</th><th>Tổng</th><th>Đánh giá</th><th>Chi tiết</th></tr></thead><tbody id="eggOutcomeSlotRows"></tbody></table></div><div id="eggOutcomeGrandTotal" class="notice"></div></div><div class="card"><h2>Danh sách ghi nhận theo tháng</h2><div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Mã ô</th><th>Loại</th><th>Số lượng</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody id="eggOutcomeRows"></tbody></table></div></div><div class="card"><h2>🔎 Chi tiết lịch sử theo ô</h2><div id="eggOutcomeDetail" class="notice">Bấm mã ô hoặc nút Chi tiết để xem lịch sử các ngày đã kiểm tra.</div><div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Loại</th><th>Số lượng</th><th>Ghi chú</th></tr></thead><tbody id="eggOutcomeDetailRows"></tbody></table></div></div><div class="card"><h2>🚩 Chú ý / lọc loại</h2><p class="hint">Đề xuất lọc loại khi có từ 2 trứng trắng trở lên trong mỗi tháng ở 2 tháng liên tiếp. Nếu mỗi tháng chỉ có 1 trứng trắng thì tiếp tục theo dõi, không tự động loại. Trứng chết lắc 2–3 quả được đưa vào diện theo dõi, không tự động loại.</p><div id="eggOutcomeAlerts" class="notice"></div><div class="tablewrap"><table><thead><tr><th>Mã ô</th><th>Diễn biến</th><th>Đề xuất</th><th>Lịch sử</th></tr></thead><tbody id="eggOutcomeAlertRows"></tbody></table></div></div></section>
 
 <section class="page" id="pairing"><h1>Ghép chim con lên ổ</h1><p class="sub">Chỉ lưu khi đã xác nhận ghép thực tế. Mốc theo dõi ngày 3–5 và dự kiến bán được tính từ ngày xác nhận này.</p>
 <div class="card"><form id="pairForm"><div class="fields"><div><label>Ngày xác nhận đã ghép thực tế</label><input id="pairDate" type="date" required></div><div><label>Số tổ ghép</label><input id="pairNests" type="number" min="0" required></div><div><label>Số chim ghép</label><input id="pairBirds" type="number" min="0" required></div><div><label>Mã ô (cách nhau bằng dấu phẩy)</label><input id="pairSlots" placeholder="001,002"></div><div><label>Số con theo từng tổ (nếu ghép nhiều tổ)</label><input id="pairSlotCounts" placeholder="Ví dụ: 001:2, 002:1"><small class="hint">Bỏ trống nếu chỉ ghép một tổ; nhiều tổ thì nhập số con từng tổ để Kho ghép hiển thị chính xác.</small></div><div><label>Ghi chú</label><input id="pairNote"></div><div><label>Hình thức ghép</label><select id="pairBonBo"><option value="no">Ghép thông thường</option><option value="yes">BÓN BỘ – chim con mới nở 1–2 ngày</option></select><small class="hint">Đánh dấu khi chuyển chim con mới nở 1–2 ngày sang bố mẹ khác nuôi.</small></div><div><label>Ghi chú bón bộ</label><input id="pairBonBoNote" placeholder="Ví dụ: bón bộ mùa rét, tổ nhận nuôi..."></div></div><div class="actions"><button>Xác nhận đã ghép</button></div></form></div>
 <div class="card"><div class="row" style="align-items:end;justify-content:space-between"><div><h2>📊 Thống kê ghép con và kết quả nở</h2><p class="hint">Lọc theo ngày ghi nhận. Chim nở nhưng chết sau nở vẫn được tính trong tổng số chim nở.</p></div><div style="min-width:170px"><label for="pairStatsDate">Ngày xem thống kê</label><input type="date" id="pairStatsDate"></div><button type="button" class="secondary" onclick="renderPairingStats()">Lọc ngày</button></div><div class="grid" id="pairStatsKpis"></div><p class="hint" id="pairStatsStatus" role="status" aria-live="polite"></p><div id="pairStatsDetail" class="detailPanel" style="display:none"></div><p class="hint">Số chim nở sống trong ngày được tính theo tổng số chim ghép lên trong ngày. Nhập riêng số chim nở nhưng chết ở biểu mẫu bên dưới. Tổng chim con nở = chim ghép lên (sống) + chim nở nhưng chết.</p><div class="card" style="background:var(--soft,#f7f7f7);margin-top:12px"><h3>➕ Ghi nhận chim nở nhưng chết</h3><form id="hatchDeathForm"><div class="fields"><div><label>Ngày nở</label><input type="date" id="hatchDeathDate" required></div><div><label>Mã tổ (nếu biết)</label><input id="hatchDeathSlot" inputmode="numeric" placeholder="001"></div><div><label>Số chim nở nhưng chết</label><input type="number" id="hatchDeathCount" min="1" step="1" required></div><div><label>Lý do chết</label><input id="hatchDeathReason" placeholder="Không nở khỏe, yếu, dị tật..."></div></div><div><label>Ghi chú</label><input id="hatchDeathNote" placeholder="Thông tin thêm (không bắt buộc)"></div><div class="actions"><button type="submit" id="hatchDeathSaveBtn">Lưu số chim chết</button><button type="button" class="secondary" id="hatchDeathCancelBtn" style="display:none" onclick="resetHatchDeathForm()">Hủy sửa</button></div></form><h3>Lịch sử chim nở nhưng chết theo ngày đang xem</h3><div class="tablewrap"><table><thead><tr><th>Ngày nở</th><th>Mã tổ</th><th>Số con chết</th><th>Lý do / ghi chú</th><th>Thao tác</th></tr></thead><tbody id="hatchDeathRows"></tbody></table></div></div></div>
-<div class="card"><div class="row" style="align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2>Lịch sử ghép con và kiểm tra sau ghép</h2><p class="hint">Chọn ngày ghép để xem các lượt ghép và theo dõi trong ngày đó.</p></div><div style="min-width:190px;flex:1;max-width:280px"><label for="pairHistoryDate">📅 Chọn ngày ghép</label><select id="pairHistoryDate" onchange="renderPairHistory()"><option value="">Tất cả ngày</option></select></div><div style="min-width:160px"><label for="pairHistoryType">Lọc loại ghép</label><select id="pairHistoryType" onchange="renderPairHistory()"><option value="all">Tất cả lượt ghép</option><option value="bonbo">Chỉ bón bộ</option><option value="normal">Không bón bộ</option></select></div></div><div class="tablewrap"><table><thead><tr><th>Ngày xác nhận</th><th>Số tổ</th><th>Số chim</th><th>Mã ô</th><th>Kiểm tra ngày 3</th><th>Kiểm tra ngày 5</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody id="pairRows"></tbody></table></div></div>
+<div class="card"><div class="row" style="align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2>Lịch sử ghép con và kiểm tra sau ghép</h2><p class="hint">Chọn ngày ghép để xem các lượt ghép; chọn tình huống kiểm tra sau ghép nếu phát sinh sự cố. Khi chọn tình huống có <b>chuyển tổ</b>, ô kiểm tra tự chuyển sang <b>Chờ đẻ</b> và số chim chết được cộng thẳng vào thống kê chim chết trong tháng.</p></div><div style="min-width:170px;flex:1;max-width:230px"><label for="pairHistoryDate">📅 Chọn ngày ghép</label><select id="pairHistoryDate" onchange="renderPairHistory()"><option value="">Tất cả ngày</option></select></div><div style="min-width:155px"><label for="pairHistoryType">Lọc loại ghép</label><select id="pairHistoryType" onchange="renderPairHistory()"><option value="all">Tất cả lượt ghép</option><option value="bonbo">Chỉ bón bộ</option><option value="normal">Không bón bộ</option></select></div><div style="min-width:155px"><label for="pairCheckDate">📆 Ngày kiểm tra</label><input type="date" id="pairCheckDate" onchange="renderPairHistory()"></div></div><div class="tablewrap" data-skip-filter="1"><table><thead><tr><th>Ngày xác nhận</th><th>Số tổ</th><th>Số chim</th><th>Mã ô</th><th>Kiểm tra ngày 3</th><th>Kiểm tra ngày 5</th><th>Tình huống kiểm tra sau ghép</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody id="pairRows"></tbody></table></div></div>
 <div class="card"><h2>⚠️ Ghi nhận sự cố nuôi con</h2><p class="hint">Ghi riêng trường hợp bố mẹ bỏ nuôi hoặc đạp chết chim. Dữ liệu được dùng để đánh giá bố mẹ và tổ, không tự động loại bỏ cặp.</p>
-<form id="incidentForm"><div class="fields"><div><label>Ngày xảy ra</label><input id="incidentDate" type="date" required></div><div><label>Mã ô / tổ</label><input id="incidentSlot" required placeholder="001"></div><div><label>Loại sự cố</label><select id="incidentType"><option value="abandon">Bố mẹ bỏ nuôi</option><option value="trample">Bố mẹ dẫm chết chim con</option><option value="weak">Chim con yếu / không được đút</option><option value="other">Sự cố khác</option></select></div><div><label>Số chim bị ảnh hưởng</label><input id="incidentCount" type="number" min="0" value="1" required></div><div><label>Bố mẹ / mã cặp (nếu biết)</label><input id="incidentParents" placeholder="Mã trống, mái hoặc ghi chú"></div><div><label>Người ghi nhận</label><input id="incidentReporter" placeholder="Tên người ghi nhận"></div><div><label>Cách xử lý / kết quả</label><input id="incidentAction" placeholder="Ví dụ: chuyển sang tổ nuôi hộ"></div><div><label>Ghi chú</label><input id="incidentNote" placeholder="Thông tin thêm"></div></div><div class="actions"><button>Lưu sự cố</button></div></form>
+<form id="incidentForm"><div class="fields"><div><label>Ngày xảy ra</label><input type="date" id="incidentDate" required></div><div><label>Mã ô / tổ</label><input id="incidentSlot" required placeholder="001"></div><div><label>Loại sự cố</label><select id="incidentType"><option value="abandon">Bố mẹ bỏ nuôi</option><option value="trample">Bố mẹ dẫm chết chim con</option><option value="weak">Chim con yếu / không được đút</option><option value="other">Sự cố khác</option></select></div><div><label>Số chim bị ảnh hưởng</label><input id="incidentCount" type="number" min="0" value="1" required></div><div><label>Bố mẹ / mã cặp (nếu biết)</label><input id="incidentParents" placeholder="Mã trống, mái hoặc ghi chú"></div><div><label>Người ghi nhận</label><input id="incidentReporter" placeholder="Tên người ghi nhận"></div><div><label>Cách xử lý / kết quả</label><input id="incidentAction" placeholder="Ví dụ: chuyển sang tổ nuôi hộ"></div><div><label>Ghi chú</label><input id="incidentNote" placeholder="Thông tin thêm"></div></div><div class="actions"><button>Lưu sự cố</button></div></form>
 <div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Tổ</th><th>Sự cố</th><th>Số chim</th><th>Bố mẹ</th><th>Xử lý / ghi chú</th><th></th></tr></thead><tbody id="incidentRows"></tbody></table></div></div></section>
 
 
@@ -145,7 +148,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 <section class="page" id="supplement"><h1>🍼 Bón dặm chim con</h1><p class="sub">Tự động đưa tổ vào danh sách khi ghi nhận chim con còi/yếu. Theo dõi số lượng, ngày bón, ghi chú và lịch sử qua từng tuần.</p>
 <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Danh sách đang bón dặm</h2><p class="hint">Số lượng còn cần bón được tự cập nhật khi có ghi nhận bán, chuyển tổ hoặc chim chết.</p></div><div class="pill gold" id="supplementActiveCount">0 tổ</div></div>
 <div class="tablewrap"><table><thead><tr><th>Mã tổ</th><th>Còn cần bón</th><th>Bắt đầu</th><th>Tuần hiện tại</th><th>Ghi chú gần nhất</th><th>Thao tác</th></tr></thead><tbody id="supplementRows"></tbody></table></div></div>
-<div class="card"><h2 id="supplementFormTitle">Ghi nhận lần bón dặm</h2><form id="supplementLogForm"><input type="hidden" id="supplementCaseId"><div class="fields"><div><label>Mã tổ</label><input id="supplementSlot" inputmode="numeric" placeholder="001" required></div><div><label>Ngày bón</label><input id="supplementDate" type="date" required></div><div><label>Tuần theo dõi</label><input id="supplementWeek" type="number" min="1" value="1" required></div><div><label>Số con còn cần bón</label><input id="supplementCount" type="number" min="0" value="1" required></div></div><div><label>Ghi chú lần bón</label><textarea id="supplementNote" rows="2" placeholder="Tình trạng chim, lượng bón, phản ứng..."></textarea></div><div class="actions"><button type="submit">Lưu lần bón / cập nhật</button><button type="button" class="secondary" id="supplementReset">Làm mới</button></div></form></div>
+<div class="card"><h2 id="supplementFormTitle">Ghi nhận lần bón dặm</h2><form id="supplementLogForm"><input type="hidden" id="supplementCaseId"><div class="fields"><div><label>Mã tổ</label><input id="supplementSlot" inputmode="numeric" placeholder="001" required></div><div><label>Ngày bón</label><input type="date" id="supplementDate" type="date" required></div><div><label>Tuần theo dõi</label><input id="supplementWeek" type="number" min="1" value="1" required></div><div><label>Số con còn cần bón</label><input id="supplementCount" type="number" min="0" value="1" required></div></div><div><label>Ghi chú lần bón</label><textarea id="supplementNote" rows="2" placeholder="Tình trạng chim, lượng bón, phản ứng..."></textarea></div><div class="actions"><button type="submit">Lưu lần bón / cập nhật</button><button type="button" class="secondary" id="supplementReset">Làm mới</button></div></form></div>
 <div class="card"><h2>Lịch sử bón dặm</h2><p class="hint">Chọn mã tổ để xem toàn bộ các tuần và các lần điều chỉnh số lượng.</p><div class="row"><div><label>Mã tổ cần xem</label><input id="supplementHistorySlot" placeholder="001" inputmode="numeric"></div><button type="button" class="secondary" onclick="renderSupplementHistory()">Xem lịch sử</button></div><div id="supplementHistory"></div></div></section>
 
 <section class="page" id="issues"><h1>🚨 Theo dõi vấn đề và cảnh báo</h1><p class="sub">Mỗi lần phát hiện được lưu thành một bản ghi riêng theo mã tổ. Khi ghi nhận chuyển tổ (1 chuyển 2, 2 chuyển 1), ô sẽ tự chuyển sang trạng thái Chờ đẻ.</p>
@@ -188,7 +191,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 <div><label>Mã ô chịu chi phí (để tính lãi từng ô)</label><input id="expenseSlot" placeholder="Để trống nếu là chi phí chung"></div><div><label>Nhà cung cấp / người nhận</label><input id="expenseVendor" placeholder="Không bắt buộc"></div>
 <div><label>Ghi chú</label><input id="expenseNote" placeholder="Thông tin thêm"></div>
 </div><div class="notice">Thành tiền = Số lượng × Đơn giá. Có thể thêm nhiều khoản cùng nhóm hoặc tự nhập tên khoản chi.</div><div class="actions"><button>Lưu khoản chi</button><button type="button" class="secondary" id="expenseReset">Nhập lại</button></div></form></div>
-<div class="card"><div class="row"><h2>Tổng hợp chi phí tháng</h2><input type="month" id="expenseMonth"></div><div id="expenseKpis" class="grid"></div><div class="tablewrap"><table><thead><tr><th>Nhóm chi</th><th>Số khoản</th><th>Tổng tiền</th></tr></thead><tbody id="expenseCategoryRows"></tbody></table></div></div>
+<div class="card"><div class="row"><h2>Tổng hợp chi phí tháng</h2><input id="expenseMonth" type="month"></div><div id="expenseKpis" class="grid"></div><div class="tablewrap"><table><thead><tr><th>Nhóm chi</th><th>Số khoản</th><th>Tổng tiền</th></tr></thead><tbody id="expenseCategoryRows"></tbody></table></div></div>
 <div class="card"><div class="row"><h2>Chi tiết các khoản chi</h2><span class="muted" id="expenseCount"></span></div><div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Nhóm</th><th>Tên khoản chi</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th><th>Ghi chú</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div></div>
 </section>
 
@@ -273,7 +276,7 @@ function dateIn(d,a,b){return d>=a&&d<=b}
 function monthRange(m){return [m+'-01',m+'-31']}
 function sum(arr,key){return arr.reduce((s,x)=>s+Number(x[key]||0),0)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setDefaults(){['incDay','incDate','incPairFilterDate','pairStatsDate','egg1Date','egg2Date','pairDate','incidentDate','issueDate','chickDate','transferDate','saleDate','expenseDate','manureDate','planDate','dailyProgressDate'].forEach(id=>{if($(id))$(id).value=today()});['eggMonth','eggOutcomeMonth','transferMonth','salesMonth','expenseMonth','manureMonth'].forEach(id=>{if($(id))$(id).value=monthNow()});$('today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});if(typeof toggleIssueTrampleTransferUI==='function')toggleIssueTrampleTransferUI();}
+function setDefaults(){['incDay','incDate','incPairFilterDate','pairStatsDate','pairCheckDate','egg1Date','egg2Date','pairDate','incidentDate','issueDate','chickDate','transferDate','saleDate','expenseDate','manureDate','planDate','dailyProgressDate'].forEach(id=>{if($(id))$(id).value=today()});['eggMonth','eggOutcomeMonth','transferMonth','salesMonth','expenseMonth','manureMonth'].forEach(id=>{if($(id))$(id).value=monthNow()});$('today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});if(typeof toggleIssueTrampleTransferUI==='function')toggleIssueTrampleTransferUI();}
 function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render()}
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)page(b.dataset.page)});
 $('pairStatsDate')?.addEventListener('change',renderPairingStats);
@@ -292,7 +295,7 @@ function renderTableTotals(){
  const em=$('eggMonth')?.value||monthNow(), er=db.eggs.filter(x=>(x.date1||'').startsWith(em)||(x.date2||'').startsWith(em));
  const e1=er.reduce((n,x)=>n+((x.date1||'').startsWith(em)?Number(x.count1||0):0),0),e2=er.reduce((n,x)=>n+((x.date2||'').startsWith(em)?Number(x.count2||0):0),0);
  setTableTotals('eggRows',{2:fmt(e1),4:fmt(e2),5:fmt(e1+e2)});
- const pairHistoryDate=$('pairHistoryDate')?.value||'',pairHistoryRows=(db.pairings||[]).filter(x=>!pairHistoryDate||x.date===pairHistoryDate);setTableTotals('pairRows',{1:fmt(sum(pairHistoryRows,'nests')),2:fmt(sum(pairHistoryRows,'birds'))});
+ renderPairHistoryFooter();
  setTableTotals('incidentRows',{3:fmt(sum(db.incidents||[],'count'))});
  setTableTotals('chickRows',{2:fmt(sum(db.chicks,'alive')),3:fmt(sum(db.chicks,'dead'))});
  const tm=$('transferMonth')?.value||monthNow(), tr=db.transfers.filter(x=>x.date.startsWith(tm));setTableTotals('transferRows',{3:fmt(sum(tr,'birds'))});
@@ -327,6 +330,10 @@ function applyOneTableFilter(wrap){
 function refreshTableFilters(){
  document.querySelectorAll('.tablewrap').forEach((wrap,index)=>{
   const table=wrap.querySelector('table'),body=table?.querySelector('tbody');if(!table||!body)return;
+  if(wrap.dataset.skipFilter==='1'){
+   if(wrap.previousElementSibling?.classList.contains('tableFilter'))wrap.previousElementSibling.remove();
+   return;
+  }
   let panel=wrap.previousElementSibling;
   if(!panel?.classList.contains('tableFilter')){
    panel=document.createElement('div');panel.className='tableFilter';panel.innerHTML=`<div><label>Từ ngày</label><input class="tf-from" type="date"></div><div><label>Đến ngày</label><input class="tf-to" type="date"></div><div class="tf-category-wrap"><label>Phân loại</label><select class="tf-category"><option value="">Tất cả phân loại</option></select></div><div><label>Tìm nội dung</label><input class="tf-search" type="search" placeholder="Nhập từ khóa..."></div><div class="filterActions"><button type="button" class="tf-apply">Lọc</button><button type="button" class="secondary tf-clear">Hiện tất cả</button></div><div class="filterCount" style="flex-basis:100%"></div>`;
@@ -410,7 +417,7 @@ function renderCoopDeathLogs(slot){const body=$('coopDeathRows');if(!body)return
 function deleteCoopDeath(recordId){if(!confirm('Xóa lần ghi nhận chim chết này?'))return;db.chickDeaths=(db.chickDeaths||[]).filter(x=>x.id!==recordId);save();renderCoopDeathLogs(formatCoopId($('coopId').value));renderDeathStats();}
 function deathStatsRows(){
  const rows=[];
- (db.chickDeaths||[]).forEach(x=>rows.push({date:x.date||'',slot:x.slot||'—',count:Number(x.count)||0,reason:x.reason||'Chim con chết',note:x.note||'',source:'Ghi nhận tại hiện trạng'}));
+ (db.chickDeaths||[]).forEach(x=>rows.push({date:x.date||'',slot:x.slot||'—',count:Number(x.count)||0,reason:x.reason||'Chim con chết',note:x.note||'',source:x.source==='pairPostCheck'?'Kiểm tra sau ghép':'Ghi nhận tại hiện trạng'}));
  (db.hatchDeaths||[]).forEach(x=>rows.push({date:x.date||'',slot:x.slot||'—',count:Number(x.count)||0,reason:x.reason||'Chim nở nhưng chết',note:x.note||'',source:'Chim nở nhưng chết'}));
  (db.turnoverDeaths||[]).forEach(x=>rows.push({date:x.date||'',slot:'Không xác định tổ',count:Number(x.count)||0,reason:x.reason||'Chết khi đi đảo tổ',note:[x.ageGroup?'Nhóm tuổi: '+x.ageGroup:'',x.note||''].filter(Boolean).join(' · '),source:'Nhập tay · Chim chết khi đảo tổ'}));
  (db.chicks||[]).filter(x=>(Number(x.dead)||0)>0).forEach(x=>{const pair=(db.pairings||[]).find(p=>p.id===x.pairId);rows.push({date:x.date||'',slot:(pair?.slots||[]).join(', ')||'—',count:Number(x.dead)||0,reason:x.reason||'Chim chết khi theo dõi nuôi con',note:x.note||'',source:'Cập nhật kết quả nuôi con'});});
@@ -450,9 +457,7 @@ function renderCoopRecentHistory(){
  const count=$('coopRecentHistoryCount');if(count)count.textContent=`Hiển thị ${Math.min(rows.length,30)} lần lưu gần nhất.`;
 }
 function render(){
-// Giao diện khởi tạo dữ liệu nền đã được ẩn theo yêu cầu; dữ liệu baseInfo cũ vẫn được giữ nguyên.
 if($('supplementRows'))renderSupplementCare();
-
 if($('dailyProgressRows'))renderDailyInputProgress();
 if($('deathStatsKpis'))renderDeathStats();
 if($('turnoverDeathRows'))renderTurnoverDeaths();
@@ -461,8 +466,10 @@ $('kpis').innerHTML=[['Tổng số ô',db.coops.length],['Đang ấp',counts['Đ
 let d=$('incDay')?.value||today(), inc=db.incubations.find(x=>x.date===d), slots=[...(inc?.slots||[])].sort(numericSort);$('incSummary').textContent=inc?`${inc.count} tổ đang ấp ngày ${d}. Bấm ngày trong lịch sử ở mục Theo dõi tổ ấp để xem danh sách.`:`Chưa có dữ liệu tổ ấp cho ngày ${d}.`; $('incDayRows').innerHTML=slots.map(id=>{const c=db.coops.find(x=>x.id===String(id).padStart(3,'0')),qi=coopQuickInfo(c||{id});return `<tr><td>${esc(id)}</td><td><span class="pill">${esc(c?.status||'Đang ấp')}</span></td><td>${[qi.stage,qi.count?qi.count+' con trên ổ':'',...qi.flags].filter(Boolean).map(esc).join(' · ')}</td></tr>`}).join('');
 let now=today(), saleRows=saleBatchRows(), saleDay=new Date(now+'T12:00:00').getDay(), mondayTarget=new Date(now+'T12:00:00');mondayTarget.setDate(mondayTarget.getDate()+(saleDay===5?3:(8-saleDay)%7||7));let mondayDate=mondayTarget.toISOString().slice(0,10), ready=saleRows.map(x=>({...x,age:saleDay===5?daysBetween(x.date,mondayDate)+1:x.age})).filter(x=>x.age>=25&&x.age<=30), sell=ready.filter(x=>x.age===30);
 $('forecastSummary').innerHTML=`<p><b>${ready.length}</b> ô/lượt ghép trong độ tuổi 25–30 ngày${saleDay===5?' vào thứ Hai '+mondayDate:' hiện tại'} · <b>${fmt(ready.reduce((n,x)=>n+x.remaining,0))}</b> chim còn dự kiến bán (đã trừ bán thực tế)</p><p><b>${sell.length}</b> ô/lượt ghép đến mốc 30 ngày · <b>${fmt(sell.reduce((n,x)=>n+x.remaining,0))}</b> chim còn dự kiến bán</p>`;
-let m=monthNow(), eggs=db.eggs.filter(x=>(x.date1||'').startsWith(m)||(x.date2||'').startsWith(m)), pairs=db.pairings.filter(x=>x.date.startsWith(m)), chicks=db.chicks.filter(x=>x.date.startsWith(m));
-$('monthSummary').innerHTML=[['Trứng ghi nhận',sum(eggs,'count1')+sum(eggs,'count2'),'eggMonth'],['Tổ ghép',sum(pairs,'nests'),'pairMonth'],['Chim ghép',sum(pairs,'birds'),'pairMonth'],['Chim chết',sum(chicks,'dead'),'chickMonth']].map(x=>`<button type="button" class="card kpi tap" onclick="openStatDetail('${x[2]}')"><label>${x[0]}</label><b>${fmt(x[1])}</b><small>Bấm xem danh sách chi tiết</small></button>`).join('');
+let m=monthNow(), eggs=db.eggs.filter(x=>(x.date1||'').startsWith(m)||(x.date2||'').startsWith(m)), pairs=db.pairings.filter(x=>x.date.startsWith(m));
+const monthDeathRows=deathStatsRows().filter(x=>String(x.date||'').startsWith(m));
+const monthDeathTotal=monthDeathRows.reduce((n,x)=>n+x.count,0);
+$('monthSummary').innerHTML=[['Trứng ghi nhận',sum(eggs,'count1')+sum(eggs,'count2'),'eggMonth'],['Tổ ghép',sum(pairs,'nests'),'pairMonth'],['Chim ghép',sum(pairs,'birds'),'pairMonth'],['Chim chết trong tháng',monthDeathTotal,'chickMonth']].map(x=>`<button type="button" class="card kpi tap" onclick="openStatDetail('${x[2]}')"><label>${x[0]}</label><b>${fmt(x[1])}</b><small>Bấm xem danh sách chi tiết</small></button>`).join('');
 // coops
 let q=($('coopSearch')?.value||'').toLowerCase(),f=$('coopFilter')?.value||'', filtered=db.coops.filter(c=>(!q||c.id.includes(q))&&(!f||c.status===f)).sort((a,b)=>numericSort(a.id,b.id));$('coopRows').innerHTML=filtered.slice(0,250).map(c=>{const qi=coopQuickInfo(c);return `<tr><td><b>${c.id}</b></td><td>${esc(c.status)}</td><td>${qi.count?esc(qi.count)+' con':''}${qi.stage?` · ${esc(qi.stage)}`:''}</td><td>${esc(c.parents)}${(c.parentReplacementHistory||[]).length?`<div class="hint">Đã thêm chim bố mẹ mới: ${esc((c.parentReplacementHistory||[]).slice(-1)[0].date||'')} · ${esc((c.parentReplacementHistory||[]).slice(-1)[0].info||'')}</div>`:''}${(db.chickDeaths||[]).some(x=>x.slot===c.id)?`<div class="hint">Chim con chết: ${fmt((db.chickDeaths||[]).filter(x=>x.slot===c.id).reduce((n,x)=>n+(Number(x.count)||0),0))} · ${esc([...new Set((db.chickDeaths||[]).filter(x=>x.slot===c.id).map(x=>x.reason).filter(Boolean))].join(', '))}</div>`:''}${qi.flags.length?`<div class="hint">${qi.flags.map(esc).join(' · ')}</div>`:''}${Object.entries(relatedCoopRecords(c.id)).some(([,v])=>v)?`<div class="hint">Đã có dữ liệu: ${Object.entries(relatedCoopRecords(c.id)).filter(([,v])=>v).map(([k])=>({incubation:'Tổ ấp',eggs:'Trứng',pairing:'Ghép con',issue:'Cảnh báo',incident:'Sự cố',raising:'Ưu tiên nuôi',transfer:'Chuyển tổ',sale:'Bán chim'}[k])).filter(Boolean).join(' · ')}</div>`:''}</td><td><button class="secondary" onclick="editCoop('${c.id}')">Sửa</button></td></tr>`}).join('');$('coopCount').textContent=`Hiển thị ${Math.min(filtered.length,250)} / ${filtered.length} ô phù hợp.`;renderCoopRecentHistory();if($('coopId')?.value)renderCoopDeathLogs(formatCoopId($('coopId').value));
 renderIncPairInputs();
@@ -502,7 +509,7 @@ renderReports();
  refreshTableFilters();
  renderIncubationPlan();
 }
-function planLatestDecision(slot){return [...(db.incubationPlans||[])].filter(x=>String(x.slot).padStart(3,'0')===slot).sort((a,b)=>String(b.decidedAt||b.createdAt||'').localeCompare(String(a.decidedAt||a.createdAt||'')))[0]||null}
+function planLatestDecision(slot){return [...(db.incubationPlans||[])].filter(x=>String(x.slot).padStart(3,'0')===slot).sort((a,b)=>String(b.decidedAt||a.createdAt||'').localeCompare(String(a.decidedAt||a.createdAt||'')))[0]||null}
 function planCandidateRows(){
  const reserved=new Set((db.incubationPlans||[]).filter(x=>x.status==='reserved').map(x=>String(x.slot).padStart(3,'0')));
  const candidates=[];
@@ -566,7 +573,7 @@ function renderIncubationPlan(){
  $('planHistoryRows').innerHTML=[...(db.incubationPlans||[])].filter(x=>['approved','rejected','released'].includes(x.status)).sort((a,b)=>String(b.decidedAt||'').localeCompare(String(a.decidedAt||''))).map(x=>`<tr><td>${esc((x.decidedAt||x.createdAt||'').replace('T',' ').slice(0,16))}</td><td><b>${esc(String(x.slot).padStart(3,'0'))}</b></td><td>${x.status==='approved'?'Đã duyệt':x.status==='rejected'?'Từ chối':'Bỏ giữ lại'}</td><td>${esc(x.reason||x.note||'—')}</td><td>${x.status==='rejected'?'Tổ ưu tiên kế tiếp được đưa vào danh sách đề xuất':'—'}</td></tr>`).join('')||'<tr><td colspan="5">Chưa có lịch sử quyết định.</td></tr>';
 }
 $('planEggTarget')?.addEventListener('input',renderIncubationPlan);$('planHatchRate')?.addEventListener('input',renderIncubationPlan);$('planChicksPerNest')?.addEventListener('input',renderIncubationPlan);$('planDate')?.addEventListener('change',renderIncubationPlan);$('planFilter')?.addEventListener('change',renderIncubationPlan);$('planSearchDate')?.addEventListener('change',renderIncubationPlan);
-function daysBetween(a,b){if(!a||!b)return 0;return Math.floor((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000)}
+function daysBetween(a,b){if(!a||b==='')return 0;if(!a||!b)return 0;return Math.floor((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000)}
 function pairingSlotCounts(p){
  const slots=(p.slots||[]).map(x=>String(x).padStart(3,'0'));
  const saved=p.slotBirdCounts||p.birdsBySlot||{};
@@ -582,8 +589,8 @@ function openStatDetail(kind){
  if(kind.startsWith('coop')){let status=['','Đang ấp','Ấp và nuôi con','Đang nuôi con','Trống','Chờ đẻ'][Number(kind.slice(4))];title=status?`Danh sách ô: ${status}`:'Toàn bộ 1.800 ô';rows=db.coops.filter(c=>!status||c.status===status).sort((a,b)=>numericSort(a.id,b.id)).map(c=>{const qi=coopQuickInfo(c);return `<tr><td>${esc(c.id)}</td><td>${esc(c.status)}</td><td>${esc(qi.count?qi.count+' con':'')}${qi.stage?' · '+esc(qi.stage):''}</td><td>${esc(c.parents||'')} ${esc(qi.flags.join(' · '))}</td></tr>`});}
  if(kind==='eggMonth'){title='Lịch sử trứng trong tháng '+monthNow();rows=db.eggs.filter(x=>(x.date1||'').startsWith(monthNow())||(x.date2||'').startsWith(monthNow())).sort((a,b)=>String(b.date1||b.date2).localeCompare(String(a.date1||a.date2))).map(x=>`<tr><td>${esc(x.slot)}</td><td>${x.date1||'—'} (${fmt(x.count1)})</td><td>${x.date2||'—'} (${fmt(x.count2)})</td><td>${esc(x.note||'')}</td></tr>`);}
  if(kind==='pairMonth'){title='Lịch sử ghép con trong tháng '+monthNow();rows=db.pairings.filter(x=>String(x.date||'').startsWith(monthNow())).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc([...(x.slots||[])].sort(numericSort).join(', '))}</td><td>${fmt(x.birds)}</td><td>${esc(x.note||'')}</td></tr>`);}
- if(kind==='chickMonth'){title='Lịch sử chim con trong tháng '+monthNow();rows=db.chicks.filter(x=>String(x.date||'').startsWith(monthNow())).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc(x.slot||'—')}</td><td>${fmt(x.alive)}</td><td>${fmt(x.dead)}</td></tr>`);}
- el.style.display='block';let head=kind==='eggMonth'?'<th>Mã ô</th><th>Quả 1</th><th>Quả 2</th><th>Ghi chú</th>':kind==='pairMonth'?'<th>Ngày</th><th>Mã tổ</th><th>Số con</th><th>Ghi chú</th>':kind==='chickMonth'?'<th>Ngày</th><th>Mã tổ</th><th>Sống</th><th>Chết</th>':'<th>Mã ô</th><th>Trạng thái</th><th>Số con / tuổi</th><th>Bố mẹ</th>';el.innerHTML=`<div class="row"><b>${title}</b><button class="secondary miniAction" onclick="document.getElementById('statDetailPanel').style.display='none'">Đóng</button></div><div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${rows.join('')||'<tr><td colspan="4">Không có dữ liệu</td></tr>'}</tbody></table></div>`;
+ if(kind==='chickMonth'){title='Chi tiết chim chết trong tháng '+monthNow();rows=deathStatsRows().filter(x=>String(x.date||'').startsWith(monthNow())).sort((a,b)=>String(b.date).localeCompare(String(a.date))||numericSort(a.slot,b.slot)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.slot)}</td><td>${fmt(x.count)}</td><td>${esc([x.reason,x.note].filter(Boolean).join(' · '))}</td></tr>`);}
+ el.style.display='block';let head=kind==='eggMonth'?'<th>Mã ô</th><th>Quả 1</th><th>Quả 2</th><th>Ghi chú</th>':kind==='pairMonth'?'<th>Ngày</th><th>Mã tổ</th><th>Số con</th><th>Ghi chú</th>':kind==='chickMonth'?'<th>Ngày</th><th>Mã tổ</th><th>Số chết</th><th>Nguyên nhân / ghi chú</th>':'<th>Mã ô</th><th>Trạng thái</th><th>Số con / tuổi</th><th>Bố mẹ</th>';el.innerHTML=`<div class="row"><b>${title}</b><button class="secondary miniAction" onclick="document.getElementById('statDetailPanel').style.display='none'">Đóng</button></div><div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${rows.join('')||'<tr><td colspan="4">Không có dữ liệu</td></tr>'}</tbody></table></div>`;
 }
 function filterIncPairInputs(){
  const date=$('incPairFilterDate')?.value||'';
@@ -593,7 +600,6 @@ function filterIncPairInputs(){
 }
 function incubationDateForPair(pair,slot){
  if(pair?.incubationDate)return String(pair.incubationDate).slice(0,10);
- // Tương thích bản ghi cũ chưa có trường ngày ấp: ghép với lần ghi nhận ấp gần nhất của ô trước/ngay ngày ghép.
  const dates=(db.incubations||[]).filter(x=>(x.slots||[]).map(v=>String(v).padStart(3,'0')).includes(slot)&&String(x.date||'')<=String(pair?.date||'' )).map(x=>String(x.date||'')).filter(Boolean).sort();
  return dates.length?dates[dates.length-1]:'';
 }
@@ -607,7 +613,6 @@ function renderIncPairInputs(){
  if(incubationAge<16){el.innerHTML=`<div class="incPairEmpty">Đợt ấp ngày ${esc(incPairFilteredDate)} mới được ${fmt(Math.max(0,incubationAge))} ngày. Danh sách chờ ghép sẽ tự mở khi đủ 16 ngày.</div>`;return;}
  const visibleSlots=slots.filter(slot=>{
   const dropped=(db.incubationDrops||[]).some(d=>(d.slots||[]).map(x=>String(x).padStart(3,'0')).includes(slot)&&(String(d.incubationDate||d.date||'').slice(0,10)===incPairFilteredDate));
-  // Khi đã ghép thành công trong đúng đợt ấp này, ẩn khỏi danh sách nhập để chỉ còn tổ chờ ghép.
   const alreadyPaired=(db.pairings||[]).some(p=>Number(p.birds)>0&&(p.slots||[]).map(x=>String(x).padStart(3,'0')).includes(slot)&&incubationDateForPair(p,slot)===incPairFilteredDate);
   return !dropped&&!alreadyPaired;
  });
@@ -670,10 +675,136 @@ function pairStatsChickRows(date){
  (db.chicks||[]).forEach((x,i)=>{
   if(pairStatsDateValue(x.date)!==date)return;
   const key=x.pairId||x.id||('row_'+i);
-  // Nếu cùng một đợt có nhiều lần cập nhật trong ngày, chỉ lấy lần cập nhật cuối.
   latest.set(key,x);
  });
  return [...latest.values()];
+}
+
+// ===== TÌNH HUỐNG KIỂM TRA SAU GHÉP =====
+const PAIR_POST_CHECK_OPTIONS=[
+ {value:'',label:'-- Chọn tình huống kiểm tra sau ghép --'},
+ {value:'trample_1',label:'Bố mẹ dẫm con – 1 con',dead:1,transfer:false,reason:'Bố mẹ dẫm chết chim con (1 con)',issueType:'trample'},
+ {value:'trample_2',label:'Bố mẹ dẫm con – 2 con',dead:2,transfer:false,reason:'Bố mẹ dẫm chết chim con (2 con)',issueType:'trample'},
+ {value:'trample_3',label:'Bố mẹ dẫm con – 3 con',dead:3,transfer:false,reason:'Bố mẹ dẫm chết chim con (3 con)',issueType:'trample'},
+ {value:'trample_4',label:'Bố mẹ dẫm con – 4 con',dead:4,transfer:false,reason:'Bố mẹ dẫm chết chim con (4 con)',issueType:'trample'},
+ {value:'trample_all',label:'Dẫm cả ổ',dead:'all',transfer:true,reason:'Bố mẹ dẫm chết cả ổ',issueType:'trample'},
+ {value:'abandon_transfer',label:'Bố mẹ bỏ bón chuyển tổ',dead:0,transfer:true,reason:'Bố mẹ bỏ bón – chuyển tổ',issueType:'feeding'},
+ {value:'feather_peck',label:'Bố mẹ mổ lông con',dead:0,transfer:false,reason:'Bố mẹ mổ lông chim con',issueType:'feather'},
+ {value:'parent_dead_transfer',label:'Bố hoặc mẹ chết chuyển con đi tổ khác',dead:0,transfer:true,reason:'Bố hoặc mẹ chết – chuyển con đi tổ khác',issueType:'other'},
+ {value:'not_raising_transfer',label:'Bố mẹ không nuôi chuyển tổ',dead:0,transfer:true,reason:'Bố mẹ không nuôi – chuyển tổ',issueType:'feeding'}
+];
+function getPairPostCheckMeta(code){return PAIR_POST_CHECK_OPTIONS.find(x=>x.value===code)||null;}
+function savePairPostCheck(pairId,code){
+ const p=(db.pairings||[]).find(x=>x.id===pairId);if(!p)return;
+ if(p._source==='thao'){alert('Bản ghi đồng bộ từ App Thảo chỉ xem được tại đây.');return;}
+ const meta=getPairPostCheckMeta(code);
+ const checkDate=$('pairCheckDate')?.value||today();
+ const slots=(p.slots||[]).map(x=>String(x).padStart(3,'0')).filter(Boolean);
+ const slotLabel=slots.join(', ')||'—';
+ const primarySlot=slots[0]||'';
+ const slotCounts=pairingSlotCounts(p);
+
+ // Xóa bản ghi chim chết tự động cũ gắn với lượt ghép này để tránh cộng trùng khi đổi lựa chọn
+ db.chickDeaths=(db.chickDeaths||[]).filter(x=>x.pairCheckId!==pairId);
+
+ if(!meta||!code){
+  delete p.postCheckCode;
+  delete p.postCheckLabel;
+  delete p.postCheckDate;
+  delete p.postCheckDead;
+  delete p.postCheckTransfer;
+  save();
+  return;
+ }
+
+ const deadCount=meta.dead==='all'?(Number(p.birds)||0):Math.max(0,Number(meta.dead)||0);
+ p.postCheckCode=meta.value;
+ p.postCheckLabel=meta.label;
+ p.postCheckDate=checkDate;
+ p.postCheckDead=deadCount;
+ p.postCheckTransfer=!!meta.transfer;
+
+ if(deadCount>0){
+  db.chickDeaths=db.chickDeaths||[];
+  db.chickDeaths.push({
+   id:id(),
+   pairCheckId:pairId,
+   slot:slotLabel,
+   date:checkDate,
+   count:deadCount,
+   reason:meta.reason,
+   note:`Kiểm tra sau ghép (đợt ghép ${p.date||''})`,
+   source:'pairPostCheck'
+  });
+ }
+
+ // Cập nhật trạng thái từng ô liên quan
+ slots.forEach(s=>{
+  const c=db.coops.find(x=>x.id===s);
+  if(!c)return;
+  const currentCount=Number.isFinite(Number(c.chickCount))&&Number(c.chickCount)>0?Number(c.chickCount):(Number(slotCounts[s])||Number(p.birds)||0);
+  if(meta.transfer){
+   c.status='Chờ đẻ';
+   c.statusManual=true;
+   c.chickCount=0;
+  }else if(deadCount>0&&slots.length===1){
+   c.chickCount=Math.max(0,currentCount-deadCount);
+   if(c.chickCount===0){
+    c.status='Chờ đẻ';
+    c.statusManual=true;
+   }
+  }
+  c.quickNotes=Array.isArray(c.quickNotes)?c.quickNotes:[];
+  const noteTag=`Kiểm tra sau ghép (${checkDate}): ${meta.label}`;
+  c.quickNotes=[...c.quickNotes.filter(x=>!String(x).startsWith('Kiểm tra sau ghép (')),noteTag];
+  if(meta.value==='parent_dead_transfer'&&c.parents==='Bình thường'){
+   c.parents='Đang theo dõi';
+  }
+ });
+
+ // Ghi nhận sang Cảnh báo để theo dõi cặp bố mẹ
+ db.issues=db.issues||[];
+ const existingIssue=db.issues.find(x=>x.pairCheckId===pairId);
+ const issuePayload={
+  id:existingIssue?existingIssue.id:id(),
+  pairCheckId:pairId,
+  date:checkDate,
+  slot:primarySlot||slotLabel,
+  type:meta.issueType||'other',
+  trampleCount:meta.issueType==='trample'?deadCount:0,
+  status:'open',
+  reporter:'',
+  action:meta.transfer?'Đã chuyển tổ · ô kiểm tra chuyển sang Chờ đẻ':'Theo dõi sau ghép',
+  note:[meta.label,slots.length>1?`Các tổ: ${slotLabel}`:'',`Ngày ghép ${p.date||''}`].filter(Boolean).join(' · '),
+  createdAt:existingIssue?.createdAt||new Date().toISOString(),
+  history:existingIssue?.history||[]
+ };
+ if(existingIssue)Object.assign(existingIssue,issuePayload);
+ else db.issues.push(issuePayload);
+
+ save();
+ const msgParts=[`Đã lưu "${meta.label}" cho tổ ${slotLabel} (${checkDate})`];
+ if(meta.transfer)msgParts.push('Ô kiểm tra đã chuyển sang Chờ đẻ');
+ if(deadCount>0)msgParts.push(`Đã cộng ${deadCount} chim chết vào thống kê tháng`);
+ showSaveToast(msgParts.join(' · '));
+}
+function pairPostCheckDeathsOnDate(date){
+ return (db.chickDeaths||[]).filter(x=>x.source==='pairPostCheck'&&pairStatsDateValue(x.date)===date).reduce((n,x)=>n+(Number(x.count)||0),0);
+}
+function renderPairHistoryFooter(){
+ const checkDate=$('pairCheckDate')?.value||today();
+ const monthKey=checkDate.slice(0,7);
+ const dayCheckDead=pairPostCheckDeathsOnDate(checkDate);
+ const monthTotalDead=deathStatsRows().filter(x=>String(x.date||'').startsWith(monthKey)).reduce((n,x)=>n+x.count,0);
+ const pairHistoryDate=$('pairHistoryDate')?.value||'';
+ const kind=$('pairHistoryType')?.value||'all';
+ const records=(db.pairings||[]).filter(x=>(!pairHistoryDate||String(x.date||'').slice(0,10)===pairHistoryDate)&&(kind==='all'||(kind==='bonbo'?!!x.bonBo:!x.bonBo)));
+ setTableTotals('pairRows',{
+  1:fmt(sum(records,'nests')),
+  2:fmt(sum(records,'birds')),
+  6:`☠️ Chết ngày ${checkDate}: ${fmt(dayCheckDead)} con`,
+  7:`📊 Lũy kế chết tháng ${monthKey}: ${fmt(monthTotalDead)} con`
+ });
 }
 function renderPairHistory(){
  const select=$('pairHistoryDate'),body=$('pairRows');if(!select||!body)return;
@@ -683,15 +814,23 @@ function renderPairHistory(){
  select.value=dates.includes(previous)?previous:'';
  const chosen=select.value,kind=$('pairHistoryType')?.value||'all';
  const records=(db.pairings||[]).filter(x=>(!chosen||String(x.date||'').slice(0,10)===chosen)&&(kind==='all'||(kind==='bonbo'?!!x.bonBo:!x.bonBo))).sort((a,b)=>String(b.date).localeCompare(String(a.date))||numericSort((a.slots||[]).slice().sort(numericSort)[0],(b.slots||[]).slice().sort(numericSort)[0]));
- body.innerHTML=records.map(x=>{const extra=(x.slots||[]).map(slot=>{const c=db.coops.find(z=>z.id===String(slot).padStart(3,'0'));const qi=coopQuickInfo(c||{id:slot});return [qi.stage,qi.count?qi.count+' con trên ổ':'',...qi.flags].filter(Boolean).join(' · ')}).filter(Boolean);const readonly=x._source==='thao';return `<tr><td>${esc(x.date||'')}</td><td>${fmt(x.nests)}</td><td>${fmt(x.birds)}</td><td>${esc([...(x.slots||[])].sort(numericSort).join(', '))}</td><td>${x.checkDay3Done?`<span class="pill">Đã kiểm tra ${esc(x.checkDay3Date||'')}</span>`:readonly?'<span class="pill">Chỉ xem</span>':`<button class="secondary miniAction" onclick="markPairCheck('${x.id}',3)">Xác nhận kiểm tra</button>`}</td><td>${x.checkDay5Done?`<span class="pill">Đã kiểm tra ${esc(x.checkDay5Date||'')}</span>`:readonly?'<span class="pill">Chỉ xem</span>':`<button class="secondary miniAction" onclick="markPairCheck('${x.id}',5)">Xác nhận kiểm tra</button>`}</td><td>${x.bonBo?'<div><span class="pill gold">BÓN BỘ · chim 1–2 ngày</span></div>':''}${esc([x.note||'',x.bonBoNote||'',x.incPairNote||'',...extra].filter(Boolean).join(' · '))+(x.incPairAlert?`<div style="color:#c62828;font-weight:700">CHÚ Ý: ${esc(x.incPairAlert)}</div>`:'')}</td><td>${readonly?'<span class="pill">Chỉ xem</span>':`<div class="actions" style="gap:5px;flex-wrap:wrap"><button type="button" class="secondary miniAction" onclick="editPairing('${x.id}')">Sửa</button><button type="button" class="danger miniAction" onclick="deletePairingRecord('${x.id}')">Xóa</button></div>`}</td></tr>`}).join('')||`<tr><td colspan="8">${chosen?'Ngày '+esc(chosen)+' chưa có lượt ghép.':'Chưa có lịch sử ghép con.'}</td></tr>`;
- setTableTotals('pairRows',{1:fmt(sum(records,'nests')),2:fmt(sum(records,'birds'))});
+ body.innerHTML=records.map(x=>{
+  const extra=(x.slots||[]).map(slot=>{const c=db.coops.find(z=>z.id===String(slot).padStart(3,'0'));const qi=coopQuickInfo(c||{id:slot});return [qi.stage,qi.count?qi.count+' con trên ổ':'',...qi.flags].filter(Boolean).join(' · ')}).filter(Boolean);
+  const readonly=x._source==='thao';
+  const postSelect=readonly?'<span class="pill">Chỉ xem</span>':`<div class="postCheckBox"><select aria-label="Tình huống kiểm tra sau ghép" onchange="savePairPostCheck('${x.id}',this.value)">${PAIR_POST_CHECK_OPTIONS.map(opt=>`<option value="${esc(opt.value)}" ${(x.postCheckCode||'')===opt.value?'selected':''}>${esc(opt.label)}</option>`).join('')}</select>${x.postCheckCode?`<div class="postCheckLog"><b>${esc(x.postCheckLabel||'')}</b> (${esc(x.postCheckDate||'')})${x.postCheckTransfer?' · <span style="color:#197a3d">Ô → Chờ đẻ</span>':''}${Number(x.postCheckDead)>0?` · Chết ${fmt(x.postCheckDead)} con`:''}</div>`:''}</div>`;
+  return `<tr><td>${esc(x.date||'')}</td><td>${fmt(x.nests)}</td><td>${fmt(x.birds)}</td><td>${esc([...(x.slots||[])].sort(numericSort).join(', '))}</td><td>${x.checkDay3Done?`<span class="pill">Đã kiểm tra ${esc(x.checkDay3Date||'')}</span>`:readonly?'<span class="pill">Chỉ xem</span>':`<button class="secondary miniAction" onclick="markPairCheck('${x.id}',3)">Xác nhận kiểm tra</button>`}</td><td>${x.checkDay5Done?`<span class="pill">Đã kiểm tra ${esc(x.checkDay5Date||'')}</span>`:readonly?'<span class="pill">Chỉ xem</span>':`<button class="secondary miniAction" onclick="markPairCheck('${x.id}',5)">Xác nhận kiểm tra</button>`}</td><td>${postSelect}</td><td>${x.bonBo?'<div><span class="pill gold">BÓN BỘ · chim 1–2 ngày</span></div>':''}${esc([x.note||'',x.bonBoNote||'',x.incPairNote||'',...extra].filter(Boolean).join(' · '))+(x.incPairAlert?`<div style="color:#c62828;font-weight:700">CHÚ Ý: ${esc(x.incPairAlert)}</div>`:'')}</td><td>${readonly?'<span class="pill">Chỉ xem</span>':`<div class="actions" style="gap:5px;flex-wrap:wrap"><button type="button" class="secondary miniAction" onclick="editPairing('${x.id}')">Sửa</button><button type="button" class="danger miniAction" onclick="deletePairingRecord('${x.id}')">Xóa</button></div>`}</td></tr>`;
+ }).join('')||`<tr><td colspan="9">${chosen?'Ngày '+esc(chosen)+' chưa có lượt ghép.':'Chưa có lịch sử ghép con.'}</td></tr>`;
+ renderPairHistoryFooter();
 }
 function deletePairingRecord(recordId){
  const rec=(db.pairings||[]).find(x=>x.id===recordId);if(!rec)return;
  if(rec._source==='thao'){alert('Bản ghi đồng bộ từ App Thảo chỉ xem được tại đây.');return;}
  if((db.chicks||[]).some(x=>x.pairId===recordId)){alert('Lượt ghép này đã có dữ liệu theo dõi chim con liên kết. Để tránh làm mất liên kết lịch sử, hãy dùng nút Sửa nếu ghép nhầm tổ hoặc số con.');return;}
  if(!confirm(`Xóa lượt ghép ngày ${rec.date||''}, tổ ${(rec.slots||[]).join(', ')}?`))return;
- db.pairings=db.pairings.filter(x=>x.id!==recordId);save();renderPairHistory();renderPairingStats();
+ db.pairings=db.pairings.filter(x=>x.id!==recordId);
+ db.chickDeaths=(db.chickDeaths||[]).filter(x=>x.pairCheckId!==recordId);
+ db.issues=(db.issues||[]).filter(x=>x.pairCheckId!==recordId);
+ save();renderPairHistory();renderPairingStats();
 }
 function renderPairingStats(){
  const date=pairStatsDateValue($('pairStatsDate')?.value)||today();
@@ -719,7 +858,7 @@ function showPairingStatDetail(kind){
  let title='',rows=[];
  if(kind==='birds'||kind==='nests'){
   title=kind==='birds'?'Chi tiết chim đã ghép':'Chi tiết tổ đã ghép';
-  rows=(db.pairings||[]).filter(x=>pairStatsDateValue(x.date)===date).map(x=>`<tr><td>${esc((x.slots||[]).join(', ')||'—')}</td><td>${fmt(x.nests)}</td><td>${fmt(x.birds)}</td><td>${esc([x.bonBo?'BÓN BỘ':'',x.bonBoNote||'',x.note||'',x.incPairNote||'',x.incPairAlert||''].filter(Boolean).join(' · '))}</td><td>${x._source==='thao'?'<span class="pill">Chỉ xem</span>':`<div class="actions" style="gap:5px;flex-wrap:wrap"><button type="button" class="secondary miniAction" onclick="editPairing('${x.id}')">Sửa</button><button type="button" class="danger miniAction" onclick="deletePairingRecord('${x.id}')">Xóa</button></div>`}</td></tr>`);
+  rows=(db.pairings||[]).filter(x=>pairStatsDateValue(x.date)===date).map(x=>`<tr><td>${esc((x.slots||[]).join(', ')||'—')}</td><td>${fmt(x.nests)}</td><td>${fmt(x.birds)}</td><td>${esc([x.bonBo?'BÓN BỘ':'',x.bonBoNote||'',x.postCheckLabel||'',x.note||'',x.incPairNote||'',x.incPairAlert||''].filter(Boolean).join(' · '))}</td><td>${x._source==='thao'?'<span class="pill">Chỉ xem</span>':`<div class="actions" style="gap:5px;flex-wrap:wrap"><button type="button" class="secondary miniAction" onclick="editPairing('${x.id}')">Sửa</button><button type="button" class="danger miniAction" onclick="deletePairingRecord('${x.id}')">Xóa</button></div>`}</td></tr>`);
   rows.unshift('<tr><th>Mã tổ</th><th>Số tổ</th><th>Số chim</th><th>Ghi chú / theo dõi</th><th>Thao tác</th></tr>');
  }else if(kind==='drops'){
   title='Danh sách tổ bỏ ấp không ghép';
@@ -803,13 +942,11 @@ function supplementAdjust(slot,delta,date,reason,sourceType,sourceId){
 function parseWeakCount(text){const t=String(text||'');let m=t.match(/(?:gầy yếu|còi|yếu)[^\d]{0,20}(\d+)\s*con/i)||t.match(/(\d+)\s*con[^.]{0,20}(?:gầy yếu|còi|yếu)/i);return m?Math.max(1,Number(m[1])||1):1;}
 function reconcileSupplementCare(){
  supplementList();
- // Các ghi chú hiện trạng dạng “Chim con gầy yếu: N con”. Chỉ xử lý một lần cho mỗi ô.
  (db.coops||[]).forEach(c=>{const note=(c.quickNotes||[]).find(x=>/chim con (?:gầy yếu|còi|yếu)/i.test(String(x)));if(note)supplementAddCase(c.id,parseWeakCount(note),c.updatedAt?.slice?.(0,10)||today(),note,'coop-weak:'+c.id+':'+note);});
  (db.issues||[]).filter(x=>x.type==='weak').forEach(x=>supplementAddCase(x.slot,parseWeakCount(x.note||x.action),x.date,x.note||'Ghi nhận chim con yếu','issue-weak:'+x.id));
  (db.incidents||[]).filter(x=>x.type==='weak').forEach(x=>supplementAddCase(x.slot,Number(x.count)||1,x.date,x.note||x.action||'Chim con yếu / không được đút','incident-weak:'+x.id));
  (db.pairings||[]).filter(x=>/còi|gầy yếu|chim con yếu/i.test([x.note,x.incPairNote,x.incPairAlert].filter(Boolean).join(' '))).forEach(x=>{const slots=(x.slots||[]).map(v=>String(v).padStart(3,'0'));slots.forEach(slot=>{const n=Number(x.slotBirdCounts?.[slot])||(slots.length===1?Number(x.birds)||1:1);supplementAddCase(slot,n,x.date,[x.note,x.incPairNote,x.incPairAlert].filter(Boolean).join(' · '),'pair-weak:'+x.id+':'+slot);});});
  (db.chicks||[]).filter(x=>/còi|gầy yếu|chim con yếu/i.test(String(x.note||x.reason||''))).forEach(x=>{const pair=(db.pairings||[]).find(p=>p.id===x.pairId);(pair?.slots||[]).forEach(slot=>supplementAddCase(slot,1,x.date,x.note||x.reason,'chick-weak:'+x.id+':'+slot));});
- // Đồng bộ giảm số con theo các nghiệp vụ đã lưu. Mỗi bản ghi chỉ được áp dụng một lần.
  (db.sales||[]).filter(x=>x.slot).forEach(x=>{const c=supplementCaseForSlot(x.slot);if(c&&String(x.date||'')>=String(c.startDate||''))supplementAdjust(x.slot,x.qty,x.date,'Xuất bán','sale',x.id);});
  (db.transfers||[]).filter(x=>x.from).forEach(x=>{const c=supplementCaseForSlot(x.from);if(c&&String(x.date||'')>=String(c.startDate||''))supplementAdjust(x.from,x.birds,x.date,'Chuyển sang tổ '+x.to,'transfer',x.id);});
  (db.chickDeaths||[]).forEach(x=>{const c=supplementCaseForSlot(x.slot);if(c&&String(x.date||'')>=String(c.startDate||''))supplementAdjust(x.slot,x.count,x.date,'Chim chết: '+(x.reason||''),'death',x.id);});
@@ -967,10 +1104,10 @@ function renderIssues(){
  const all=[...(db.issues||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||numericSort(a.slot,b.slot));
  const active=all.filter(x=>x.status!=='done'),open=all.filter(x=>!x.status||x.status==='open'),monitor=all.filter(x=>x.status==='monitor'),done=all.filter(x=>x.status==='done');
  const quickWatch=db.coops.filter(c=>(c.quickNotes||[]).length).map(c=>({slot:c.id,labels:c.quickNotes}));
- const dash=$('issueDashboard');if(dash){dash.innerHTML=`<div class="grid"><div class="card kpi" style="border-top-color:#c83b36"><label>Chưa xử lý</label><b style="color:#c83b36">${open.length}</b></div><div class="card kpi" style="border-top-color:#e59a22"><label>Đang theo dõi</label><b style="color:#9a650c">${monitor.length}</b></div><div class="card kpi"><label>Đã khắc phục</label><b>${done.length}</b></div></div>`+(active.length?active.slice(0,8).map(x=>`<div class="notice" style="border-left:4px solid ${x.status==='monitor'?'#e59a22':'#c83b36'};background:${x.status==='monitor'?'#fff9eb':'#fff3f2'};color:#203329"><b>Tổ ${esc(x.slot)} · ${esc(issueTypeName(x.type))}</b> ${issueStatusPill(x.status)}<div class="hint">${esc(x.date||'')} · ${esc(x.note||x.action||'Chưa có ghi chú')}</div></div>`).join(''):'<p class="muted">Hiện không có vấn đề nào cần xử lý.</p>')+(quickWatch.length?'<h3>Ghi chú chọn nhanh theo ô</h3>'+quickWatch.map(x=>`<div class="notice"><b>Ô ${esc(x.slot)}</b> · ${esc(x.labels.join(' · '))}</div>`).join(''):'')+(()=>{const aa=buildAutomaticAlerts().filter(x=>x.status!=='done').slice(0,8);return '<h3>Cảnh báo tự động từ các mục</h3>'+ (aa.length?aa.map(x=>`<div class="notice" style="border-left:4px solid ${x.status==='monitor'?'#e59a22':'#c83b36'}"><b>Tổ ${esc(x.slot)} · ${esc(x.source)}</b><div class="hint">${esc(x.detail)}</div><button type="button" class="secondary miniAction" onclick="page('${x.target}')">Mở mục gốc</button></div>`).join(''):'<p class="muted">Chưa có cảnh báo tự động.</p>')})()}
+ const dash=$('issueDashboard');if(dash){dash.innerHTML=`<div class="grid"><div class="card kpi" style="border-top-color:#c83b36"><label>Chưa xử lý</label><b style="color:#c83b36">${open.length}</b></div><div class="card kpi" style="border-top-color:#e59a22"><label>Đang theo dõi</label><b style="color:#9a650c">${monitor.length}</b></div><div class="card kpi"><label>Đã khắc phục</label><b>${done.length}</b></div></div>`+(active.length?active.slice(0,8).map(x=>`<div class="notice" style="border-left:4px solid ${x.status==='monitor'?'#e59a22':'#c83b36'};background:${x.status==='monitor'?'#fff9eb':'#fff3f2'};color:#203329"><b>Tổ ${esc(x.slot)} · ${esc(issueTypeName(x.type))}</b> ${issueStatusPill(x.status)}<div class="hint">${esc(x.date||'')} · ${esc(x.note||x.action||'Chưa có ghi chú')}</div></div>`).join(''):'<p class="muted">Hiện không có vấn đề nào cần xử lý.</p>')+(quickWatch.length?'<h3>Ghi chú chọn nhanh theo ô</h3>'+quickWatch.map(x=>`<div class="notice"><b>Ô ${esc(x.slot)}</b> · ${x.labels.join(' · ')}</div>`).join(''):'')+(()=>{const aa=buildAutomaticAlerts().filter(x=>x.status!=='done').slice(0,8);return '<h3>Cảnh báo tự động từ các mục</h3>'+ (aa.length?aa.map(x=>`<div class="notice" style="border-left:4px solid ${x.status==='monitor'?'#e59a22':'#c83b36'}"><b>Tổ ${esc(x.slot)} · ${esc(x.source)}</b><div class="hint">${esc(x.detail)}</div><button type="button" class="secondary miniAction" onclick="page('${x.target}')">Mở mục gốc</button></div>`).join(''):'<p class="muted">Chưa có cảnh báo tự động.</p>')})()}
  const filter=$('issueFilter')?.value||'active';const rows=filter==='all'?all:filter==='active'?active:all.filter(x=>x.status===filter);
  const summary=$('issueSummary');if(summary)summary.textContent=`Tổng ${all.length} lần ghi nhận · ${open.length} chưa xử lý · ${monitor.length} đang theo dõi · ${done.length} đã khắc phục · ${quickWatch.length} ô có ghi chú chọn nhanh.`;
- const body=$('issueRows');if(body)body.innerHTML=rows.map(x=>{const extraInfo=[x.trampleCount?`Dẫm ${x.trampleCount} con`:'',x.fromSlot&&x.toSlot?`Chuyển ${x.fromSlot} → ${x.toSlot} (${x.transferBirds||1} con)`:'',x.action,x.note].filter(Boolean).join(' · ');return `<tr style="${x.status==='open'||!x.status?'background:#fff8f7':x.status==='monitor'?'background:#fffcf3':''}"><td>${esc(x.date||'')}</td><td><b>${esc(x.slot)}</b></td><td>${esc(issueTypeName(x.type))}</td><td>${issueStatusPill(x.status)}</td><td>${esc(x.reporter||'')}</td><td>${esc(extraInfo)}</td><td><select aria-label="Cập nhật trạng thái" onchange="setIssueStatus('${x.id}',this.value)"><option value="open" ${(!x.status||x.status==='open')?'selected':''}>Chưa xử lý</option><option value="monitor" ${x.status==='monitor'?'selected':''}>Đang theo dõi</option><option value="done" ${x.status==='done'?'selected':''}>Đã khắc phục</option></select><button type="button" class="secondary miniAction" onclick="setCoopWaitingStatus('${x.slot}');save();alert('Đã chuyển ô ${esc(x.slot)} sang Chờ đẻ.')">Chờ đẻ</button><button type="button" class="secondary miniAction" onclick="changeRecordDate('issues','${x.id}')">Sửa ngày</button><button type="button" class="danger miniAction" onclick="del('issues','${x.id}')">Xóa</button></td></tr>`}).join('')||'<tr><td colspan="7">Không có bản ghi phù hợp.</td></tr>';
+ const body=$('issueRows');if(body)body.innerHTML=rows.map(x=>{const extraInfo=[x.trampleCount?`Dẫm ${x.trampleCount} con`:'',x.fromSlot&&x.toSlot?`Chuyển ${x.fromSlot} → ${x.toSlot} (${x.transferBirds||1} con)`:'',x.action,x.note].filter(Boolean).join(' · ');return `<tr style="${x.status==='open'||!x.status?'background:#fff8f7':x.status==='monitor'?'background:#fffcf3':''}"><td>${esc(x.date||'')}</td><td><b>${esc(x.slot)}</b></td><td>${esc(issueTypeName(x.type))}</td><td>${issueStatusPill(x.status)}</td><td>${esc(x.reporter||'')}</td><td>${esc(extraInfo)}</td><td><select aria-label="Cập nhật trạng thái" onchange="setIssueStatus('${x.id}',this.value)"><option value="open" ${(!x.status||x.status==='open')?'selected':''}>Chưa xử lý</option><option value="monitor" ${x.status==='monitor'?'selected':''}>Đang theo dõi</option><option value="done" ${x.status==='done'?'selected':''}>Đã khắc phục</option></select><button type="button" class="secondary miniAction" onclick="setCoopWaitingStatus('${x.slot}');save();alert('Đã chuyển ô ${esc(x.slot)} sang Chờ đẻ.')">Chờ đẻ</button><button type="button" class="secondary miniAction" onclick="changeRecordDate('issues','${x.id}')">Sửa ngày</button><button class="danger miniAction" onclick="del('issues','${x.id}')">Xóa</button></td></tr>`}).join('')||'<tr><td colspan="7">Không có bản ghi phù hợp.</td></tr>';
 }
 function setIssueStatus(issueId,status){let rec=(db.issues||[]).find(x=>x.id===issueId);if(!rec)return;rec.history=Array.isArray(rec.history)?rec.history:[];rec.history.push({date:today(),from:rec.status||'open',to:status,at:new Date().toISOString()});rec.status=status;rec.statusUpdatedAt=new Date().toISOString();save();}
 function renderBreedingAlerts(){
@@ -1019,219 +1156,375 @@ function saleBatchRows(){
    rows.push({pairId:p.id,date:String(p.date||''),slot:String(slot).padStart(3,'0'),expected,sold:0,remaining:expected,age:daysBetween(p.date,today())+1,pair:p});
   });
  });
- // Ưu tiên hiện trạng Quản lý ô: chỉ cần giai đoạn có mốc 25–30 ngày
- // là đưa vào danh sách xuất bán, không phụ thuộc dữ liệu Ghép chim.
- // Số lượng lấy trực tiếp từ số chim con đang nuôi trên ô.
  (db.coops||[]).forEach(c=>{
   const slot=String(c.id||'').padStart(3,'0');
   if(!slot)return;
   const manualAgeText=String(c.chickAge||'').trim();
-  const markedForSale=/25\s*[–—-]\s*30/i.test(manualAgeText);
-  if(!markedForSale)return;
-  const expected=Math.max(0,Number(c.chickCount)||0);if(!expected)return;
-  const source='Hiện trạng Quản lý ô · ghi nhận chim 25–30 ngày';
-  // Nếu ô đã có dòng từ lịch sử ghép, cập nhật số dự kiến/nhóm tuổi
-  // theo hiện trạng nhập tay, không tạo dòng trùng và không sửa dữ liệu gốc.
-  const existing=rows.find(x=>x.slot===slot&&x.expected>0);
-  if(existing){
-   existing.expected=expected;
-   existing.age=27;
-   existing.remaining=expected;
-   existing.source=source;
-   existing.manualAgeOnly=true;
-   return;
+  const markedForSale=/25\s*[–—-]\s*30\s*ngày/i.test(manualAgeText)||/xuất\s*bán/i.test(manualAgeText);
+  if(!markedForSale&&!c.chickAgeManual)return;
+  if(rows.some(r=>r.slot===slot&&r.remaining>0))return;
+  const savedCount=Math.max(0,Number(c.chickCount)||0);
+  const expected=savedCount>0?savedCount:(['Ấp và nuôi con','Đang nuôi con'].includes(c.status)?3:0);
+  if(!expected)return;
+  const startDate=String(c.manualStartDate||'').trim();
+  const baseDate=startDate||(markedForSale?new Date(Date.now()-25*86400000).toISOString().slice(0,10):today());
+  const age=startDate?Math.max(1,daysBetween(startDate,today())+1):(markedForSale?26:1);
+  rows.push({pairId:'coop_manual_'+slot,date:baseDate,slot,expected,sold:0,remaining:expected,age,pair:{id:'coop_manual_'+slot,date:baseDate,slots:[slot],note:'Nhập từ Quản lý ô · '+(manualAgeText||'nuôi con')}});
+ });
+ const byPair=new Map();rows.forEach(r=>{if(!byPair.has(r.pairId))byPair.set(r.pairId,[]);byPair.get(r.pairId).push(r)});
+ (db.sales||[]).forEach(s=>{
+  let qty=Math.max(0,Number(s.qty)||0);if(!qty)return;
+  const slot=s.slot?String(s.slot).padStart(3,'0'):'';
+  const candidates=s.pairId&&byPair.has(s.pairId)?byPair.get(s.pairId):slot?rows.filter(r=>r.slot===slot&&r.remaining>0).sort((a,b)=>a.date.localeCompare(b.date)):[];
+  for(const r of candidates){
+   if(slot&&r.slot!==slot)continue;
+   const take=Math.min(r.remaining,qty);r.sold+=take;r.remaining-=take;qty-=take;if(!qty)break;
   }
-  rows.push({
-   pairId:'manual:'+slot+':age-entry',
-   date:'',
-   slot,
-   expected,
-   sold:0,
-   remaining:expected,
-   age:27,
-   pair:null,
-   source,
-   manualAgeOnly:true
-  });
  });
- rows.sort((a,b)=>String(a.date).localeCompare(String(b.date))||numericSort(a.slot,b.slot));
- const byId=new Map(rows.map(x=>[String(x.pairId)+'|'+x.slot,x]));
- // Giao dịch mới có pairId được gắn chính xác; giao dịch cũ chỉ có mã ô được phân bổ FIFO theo ngày ghép, không sửa bản ghi cũ.
- const legacy=[];
- (db.sales||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).forEach(sale=>{
-  const qty=Math.max(0,Number(sale.qty)||0),slot=String(sale.slot||'').padStart(3,'0');if(!qty||!slot||!sale.slot)return;
-  if(sale.pairId){const target=byId.get(String(sale.pairId)+'|'+slot);if(target)target.sold+=qty;else legacy.push({sale,qty,slot});}
-  else legacy.push({sale,qty,slot});
- });
- legacy.forEach(item=>{
-  let left=item.qty;const candidates=rows.filter(x=>x.slot===item.slot&&x.date<=String(item.sale.date||'')).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  for(const row of candidates){if(left<=0)break;const room=Math.max(0,row.expected-row.sold),take=Math.min(room,left);row.sold+=take;left-=take;}
- });
- rows.forEach(x=>{x.remaining=Math.max(0,x.expected-x.sold);});
- return rows;
+ return rows.sort((a,b)=>a.date.localeCompare(b.date)||numericSort(a.slot,b.slot));
 }
-function nextSaleMonday(fromDate=today()){const d=new Date(fromDate+'T12:00:00'),day=d.getDay();d.setDate(d.getDate()+(day===5?3:(8-day)%7||7));return d.toISOString().slice(0,10)}
-function saleWeekStage(){const d=new Date(today()+'T12:00:00'),day=d.getDay();if(day===1)return 'Thứ Hai · Chốt danh sách xuất bán trong tuần';if(day===2)return 'Thứ Ba · Kiểm tra các ô chưa bán hết';if(day===3)return 'Thứ Tư · Tiếp tục theo dõi số chim còn lại';if(day===4)return 'Thứ Năm · Đóng đợt đang hoạt động, lưu ở lịch sử';return day===5?'Thứ Sáu · Lập danh sách dự kiến bán cho thứ Hai tuần tới':day===6?'Thứ Bảy · Theo dõi danh sách đã lập cho thứ Hai':'Chủ Nhật · Rà soát danh sách chuẩn bị bán thứ Hai';}
+function saleForecastHtml(list){
+ if(!list.length)return '<p class="muted">Không có đợt nào.</p>';
+ const total=list.reduce((n,x)=>n+x.remaining,0);
+ return `<details><summary><b>${fmt(total)}</b> chim còn dự kiến bán (${list.length} ô/lượt ghép — bấm để xem)</summary><table><thead><tr><th>Ngày ghép</th><th>Mã ô</th><th>Tuổi</th><th>Còn dự kiến</th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(x.date)}</td><td><b>${esc(x.slot)}</b></td><td>${x.age} ngày</td><td>${fmt(x.remaining)}/${fmt(x.expected)}</td></tr>`).join('')}</tbody></table></details>`;
+}
+function closeSaleBatch(pairId,slot){
+ const row=saleBatchRows().find(x=>x.pairId===pairId&&x.slot===slot);if(!row)return;
+ row.pair.closedSlots=row.pair.closedSlots||{};
+ row.pair.closedSlots[slot]={closedAt:today(),sold:row.sold,remaining:row.remaining};
+ save();
+}
+function openQuickSaleForBatch(pairId,slot,remaining){
+ page('sales');
+ $('salePairId').value=pairId;
+ $('saleSlot').value=slot;
+ $('saleQty').value=Math.max(1,Number(remaining)||1);
+ $('saleDate').value=today();
+ $('saleQty').focus();
+}
 function renderSaleBatches(){
+ const rows=saleBatchRows(),dow=new Date(today()+'T12:00:00').getDay();
+ const stageText=dow===1?'Hôm nay là thứ Hai: chốt danh sách đến tuổi xuất bán (25–30 ngày).':dow===2?'Hôm nay là thứ Ba: kiểm tra các ô còn chim chưa bán.':dow===3?'Hôm nay là thứ Tư: tiếp tục theo dõi phần chim còn lại.':dow>=4||dow===0?'Từ thứ Năm: các đợt đã hoàn tất hoặc được đóng đợt chuyển sang phần lịch sử đợt.':'Đang theo dõi tuổi chim theo ngày ghép.';
+ if($('saleBatchStage'))$('saleBatchStage').textContent=stageText;
+ const active=rows.filter(r=>!(r.pair.closedSlots&&r.pair.closedSlots[r.slot])&&r.age>=25&&r.remaining>0);
+ const history=rows.filter(r=>(r.pair.closedSlots&&r.pair.closedSlots[r.slot])||r.remaining===0);
+ if($('saleBatchTotals'))$('saleBatchTotals').innerHTML=[['Ô đang mở bán',active.length],['Chim còn chưa bán',active.reduce((n,x)=>n+x.remaining,0)],['Đợt đã đóng / bán hết',history.length]].map(x=>`<div class="card kpi"><label>${x[0]}</label><b style="font-size:21px">${fmt(x[1])}</b></div>`).join('');
  const body=$('saleBatchRows');if(!body)return;
- const all=saleBatchRows(),weekday=new Date(today()+'T12:00:00').getDay(),closed=[0,4,5,6].includes(weekday),monday=nextSaleMonday(),fridayPlan=weekday===5||weekday===6||weekday===0;
- const plannedAge=x=>x.manualAgeOnly?27:daysBetween(x.date,monday)+1;
- const shown=fridayPlan?all.filter(x=>{const ageMonday=plannedAge(x);return (ageMonday>=25&&ageMonday<=30)||(ageMonday>30&&x.remaining>0)}):all.filter(x=>(x.manualAgeOnly||(x.age>=25&&x.age<=30)||(x.age>30&&x.remaining>0)));
- const active=shown.filter(x=>!closed),archived=shown.filter(x=>closed);
- $('saleBatchStage').textContent=saleWeekStage()+(fridayPlan?' · Tuổi được tính tại ngày bán dự kiến '+monday+'.':'')+' · '+(closed?'Danh sách đang hiển thị ở chế độ theo dõi/lịch sử.':'Danh sách đang hoạt động.');
- $('saleBatchTotals').innerHTML=[['Số ô trong danh sách',shown.length],['Tổng chim dự kiến',shown.reduce((n,x)=>n+x.expected,0)],['Đã bán thực tế',shown.reduce((n,x)=>n+x.sold,0)],['Còn lại',shown.reduce((n,x)=>n+x.remaining,0)]].map(x=>`<div class="card kpi"><label>${x[0]}</label><b style="font-size:20px">${fmt(x[1])}</b></div>`).join('');
- body.innerHTML=shown.map(x=>{const ageShown=fridayPlan?plannedAge(x):x.age,state=fridayPlan?(x.remaining===0?'Đã bán hết':'Dự kiến bán thứ Hai '+monday):closed?'Theo dõi · Lịch sử':x.remaining===0?'Đã bán hết':weekday===1?'Chờ chốt danh sách':weekday===2?'Cần kiểm tra còn lại':weekday===3?'Đang theo dõi':'Đang hoạt động';const action=x.remaining>0?`<button type="button" class="secondary miniAction" onclick="setCoopWaitingAfterSale('${x.slot}')">Chuyển ô sang Chờ đẻ</button>`:'—';const ageLabel=x.manualAgeOnly?'25–30 ngày (nhập tay)':fmt(ageShown)+' ngày';return `<tr><td>${esc(x.date||'Chưa có ngày ghép chuẩn')}${x.source?`<div class="hint">${esc(x.source)}</div>`:''}</td><td><b>${esc(x.slot)}</b></td><td>${ageLabel}${fridayPlan?'<div class="hint">Danh sách chuẩn bị bán thứ Hai</div>':''}</td><td>${fmt(x.expected)}</td><td>${fmt(x.sold)}</td><td><b>${fmt(x.remaining)}</b></td><td>${esc(state)}<div class="actions">${action}</div></td></tr>`}).join('')||'<tr><td colspan="7">Chưa có ô trong độ tuổi xuất bán 25–30 ngày hoặc còn số chim chưa bán từ đợt trước.</td></tr>';
- const select=$('salePairId'),current=select?.value;if(select){select.innerHTML='<option value="">Không liên kết đợt ghép</option>'+all.filter(x=>x.remaining>0).map(x=>`<option value="${esc(String(x.pairId))}|${esc(x.slot)}">${esc(x.date)} · Ô ${esc(x.slot)}${x.source?' · nhập tay':''} · còn ${fmt(x.remaining)} con</option>`).join('');if(current&&Array.from(select.options).some(o=>o.value===current))select.value=current;}
+ const showRows=[...active,...history.slice(-15)];
+ body.innerHTML=showRows.map(r=>{const closed=Boolean(r.pair.closedSlots&&r.pair.closedSlots[r.slot]);const status=closed?'Đã đóng đợt':r.remaining===0?'Đã bán hết':r.sold>0?'Bán một phần – còn '+fmt(r.remaining)+' con':'Chờ bán';return `<tr><td>${esc(r.date)}</td><td><b>${esc(r.slot)}</b></td><td>${r.age} ngày</td><td>${fmt(r.expected)}</td><td>${fmt(r.sold)}</td><td><b>${fmt(r.remaining)}</b></td><td>${esc(status)}${!closed&&r.remaining>0?` <button type="button" class="secondary miniAction" onclick="openQuickSaleForBatch('${r.pairId}','${r.slot}',${r.remaining})">Ghi bán</button> <button type="button" class="secondary miniAction" onclick="closeSaleBatch('${r.pairId}','${r.slot}')">Đóng đợt</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7">Chưa có dữ liệu ghép theo từng mã ô.</td></tr>';
+ const sel=$('salePairId');if(sel){const old=sel.value;sel.innerHTML='<option value="">Không liên kết đợt ghép</option>'+rows.filter(r=>r.remaining>0).map(r=>`<option value="${r.pairId}" data-slot="${r.slot}">${r.date} · Ô ${r.slot} · còn ${r.remaining}/${r.expected} con</option>`).join('');if([...sel.options].some(o=>o.value===old))sel.value=old;}
 }
-function setCoopWaitingAfterSale(slot){const c=(db.coops||[]).find(x=>String(x.id).padStart(3,'0')===String(slot).padStart(3,'0'));if(!c)return alert('Không tìm thấy mã ô '+slot+'.');c.status='Chờ đẻ';c.statusManual=true;c.operationalNote=[c.operationalNote,'Đã chuyển sang Chờ đẻ sau khi kiểm tra đợt bán; lịch sử ghép và bán được giữ nguyên.'].filter(Boolean).join(' · ');save();alert('Đã chuyển ô '+slot+' sang Chờ đẻ. Lịch sử ghép và bán vẫn được giữ nguyên.');}
-function saleForecastHtml(list){return list.length?`<div class="tablewrap"><table><thead><tr><th>Ngày ghép</th><th>Mã ô</th><th>Tuổi</th><th>Dự kiến</th><th>Đã bán</th><th>Còn</th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(x.date)}</td><td><b>${esc(x.slot)}</b></td><td>${fmt(x.age)} ngày</td><td>${fmt(x.expected)}</td><td>${fmt(x.sold)}</td><td><b>${fmt(x.remaining)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Chưa có lượt ghép nào ở độ tuổi này.</p>'}
-function forecastHtml(list){return list.length?`<div class="notice">${list.map(p=>`<p><b>${p.date}</b> · ${p.nests} tổ · ${fmt(p.birds)} con · ${p.slots.join(', ')||'Chưa gắn mã ô'}</p>`).join('')}</div>`:'<p class="muted">Chưa có đợt ghép trong khoảng ngày này.</p>'}
-function showInc(d){$('incDay').value=d;$('incSummary').textContent='Đang xem danh sách ô của ngày '+d;let x=db.incubations.find(i=>i.date===d);$('incDayRows').innerHTML=[...(x?.slots||[])].sort(numericSort).map(id=>{const c=db.coops.find(x=>x.id===String(id).padStart(3,'0')),qi=coopQuickInfo(c||{id});return `<tr><td>${esc(id)}</td><td><span class="pill">${esc(c?.status||'Đang ấp')}</span></td><td>${[qi.stage,qi.count?qi.count+' con trên ổ':'',...qi.flags].filter(Boolean).map(esc).join(' · ')}</td></tr>`}).join('');page('overview')}
-function defaultChickCountForStatus(status){return ['Đang nuôi con','Ấp và nuôi con'].includes(status)?3:0;}
-function toggleParentReplacementButton(){const button=$('addNewParentsBtn'),status=$('parentStatus')?.value||'';if(button)button.style.display=/chết/i.test(status)?'inline-flex':'none';}
-function addNewParentsToCoop(){const slot=formatCoopId($('coopId')?.value),c=db.coops.find(x=>x.id===slot),selectedStatus=$('parentStatus')?.value||c?.parents||'';if(!c)return alert('Hãy nhập mã ô hợp lệ trước.');if(!/chết/i.test(selectedStatus))return alert('Hãy chọn tình trạng Chim bố chết, Chim mẹ chết hoặc Cả chim bố và chim mẹ chết trước.');const info=prompt('Nhập thông tin chim bố mẹ mới (có thể để trống):','');if(info===null)return;if(c.parents!==selectedStatus){c.parentDeathHistory=Array.isArray(c.parentDeathHistory)?c.parentDeathHistory:[];c.parentDeathHistory.push({id:id(),date:today(),status:selectedStatus,note:$('coopOperationalNote')?.value.trim()||''});}c.parentReplacementHistory=Array.isArray(c.parentReplacementHistory)?c.parentReplacementHistory:[];c.parentReplacementHistory.push({id:id(),date:today(),previousStatus:selectedStatus,info:info.trim()});c.parents='Bình thường';c.parentReplacementAt=today();c.parentReplacementNote=info.trim();save();loadCoopOperationalForm();render();alert('Đã ghi nhận bổ sung chim bố mẹ mới cho ô '+slot+'.');}
-function applyCoopStatusDefaults(){const status=$('coopStatus').value||'Chờ đẻ';$('coopStatus').value=status;$('coopChickCount').value=defaultChickCountForStatus(status);$('parentStatus').value=status==='Trống'?'Không xác định':'Bình thường';toggleParentReplacementButton();}
-function toggleCoopChickFields(){
- // Hiển thị số con cho cả hai trạng thái nuôi; dùng !important để không bị CSS/cache cũ che trên Safari.
- const status=String($('coopStatus')?.value||'Chờ đẻ').trim()||'Chờ đẻ';
- const show=(status==='Đang nuôi con'||status==='Ấp và nuôi con');
- const countWrap=$('coopChickCountWrap'),ageWrap=$('coopChickAgeWrap');
- [countWrap,ageWrap].forEach(el=>{if(!el)return;el.style.setProperty('display',show?'block':'none','important');el.style.setProperty('visibility','visible','important');el.style.setProperty('opacity','1','important');});
- if(show){
-  const countInput=$('coopChickCount');
-  if(countInput&&(countInput.value===''||!Number.isFinite(Number(countInput.value))||Number(countInput.value)<=0))countInput.value='3';
-  if(countInput){countInput.min='0';countInput.max='20';countInput.step='1';}
- }
+function renderReports(){
+ let p=$('reportPeriod')?.value||'month', now=new Date(), start=new Date(now);if(p==='week')start.setDate(now.getDate()-6);if(p==='month')start.setDate(1);if(p==='quarter')start.setMonth(Math.floor(now.getMonth()/3)*3,1);if(p==='year')start.setMonth(0,1);
+ let a=start.toISOString().slice(0,10),b=today(),eggs=db.eggs.filter(x=>dateIn(x.date1,a,b)||dateIn(x.date2,a,b)),pairs=db.pairings.filter(x=>dateIn(x.date,a,b)),chicks=db.chicks.filter(x=>dateIn(x.date,a,b)),sales=db.sales.filter(x=>dateIn(x.date,a,b)),manure=db.manureSales.filter(x=>dateIn(x.date,a,b)),expenses=db.expenses.filter(x=>dateIn(x.date,a,b)),transfers=db.transfers.filter(x=>dateIn(x.date,a,b));
+ let birdRevenue=sum(sales,'amount'), manureRevenue=sum(manure,'amount'), totalRevenue=birdRevenue+manureRevenue, totalExpense=sum(expenses,'amount'), netProfit=totalRevenue-totalExpense;
+ $('reportKpis').innerHTML=[['Tổng trứng',sum(eggs,'count1')+sum(eggs,'count2')],['Chim ghép',sum(pairs,'birds')],['Chim ổn định',sum(chicks,'alive')],['Chim chết',sum(chicks,'dead')],['Chuyển tổ',sum(transfers,'birds')],['Chim bán',sum(sales,'qty')],['Doanh thu chim',money(birdRevenue)],['Doanh thu phân chim',money(manureRevenue)],['Tổng doanh thu',money(totalRevenue)],['Tổng chi phí',money(totalExpense)],['Lợi nhuận ròng',money(netProfit)]].map(x=>`<div class="card kpi"><label>${x[0]}</label><b style="font-size:20px">${typeof x[1]==='number'?fmt(x[1]):x[1]}</b></div>`).join('');
+ let year=today().slice(0,4), months=Array.from({length:12},(_,i)=>year+'-'+String(i+1).padStart(2,'0'));
+ let vals=months.map(m=>({m:m.slice(5),egg:db.eggs.filter(x=>(x.date1||'').startsWith(m)||(x.date2||'').startsWith(m)).reduce((s,x)=>s+ +x.count1+ +x.count2,0),pair:sum(db.pairings.filter(x=>x.date.startsWith(m)),'birds'),sale:sum(db.sales.filter(x=>x.date.startsWith(m)),'qty')}));
+ let max=Math.max(1,...vals.flatMap(v=>[v.egg,v.pair,v.sale]));
+ $('chart').innerHTML=vals.map(v=>`<div class="barline"><b>Tháng ${v.m}</b><div><div class="bar"><i style="width:${v.egg/max*100}%"></i></div><div class="bar" style="margin-top:3px"><i style="width:${v.pair/max*100}%;background:#2878c8"></i></div><div class="bar" style="margin-top:3px"><i style="width:${v.sale/max*100}%;background:#e59a22"></i></div></div><span>${v.egg}/${v.pair}/${v.sale}</span></div>`).join('');
+ renderCoopProfit(a,b,sales,expenses,manure);
 }
-function stepCoopChickCount(delta){const input=$('coopChickCount');const current=Number(input.value)||0;input.value=Math.max(0,Math.min(20,current+delta));}
-function loadCoopOperationalForm(){
- const idv=formatCoopId($('coopId').value),c=db.coops.find(x=>x.id===idv);if(!idv||!c)return;
- $('coopId').value=idv;
- const pair=latestPairForCoop(idv),counts=pair?pairingSlotCounts(pair):{};
- const hasPairCount=!!(pair&&Object.prototype.hasOwnProperty.call(counts,idv));
- const pairCount=hasPairCount?Number(counts[idv])||0:0;
- const ageDays=pair?Math.max(1,daysBetween(pair.date,today())+1):0;
- let derivedStage='';
- if(ageDays>=1&&ageDays<=5)derivedStage='1–5 ngày';else if(ageDays<=10&&ageDays>=6)derivedStage='6–10 ngày';else if(ageDays<=15&&ageDays>=11)derivedStage='11–15 ngày';else if(ageDays<=20&&ageDays>=16)derivedStage='16–20 ngày';else if(ageDays<=25&&ageDays>=21)derivedStage='21–25 ngày';else if(ageDays<=30&&ageDays>=26)derivedStage='25–30 ngày (xuất bán)';else if(ageDays>30)derivedStage='Trên 30 ngày';
+function renderCoopProfit(a,b,sales,expenses,manure){
+ if(!$('profitSummary')||!$('profitRows'))return;
+ let norm=s=>String(s||'').trim()?String(s).trim().padStart(3,'0'):'';
+ let bySlot=new Map(),ensure=slot=>{if(!bySlot.has(slot))bySlot.set(slot,{slot,bird:0,direct:0});return bySlot.get(slot)};
+ let unattributedSales=0;
+ sales.forEach(x=>{let slot=norm(x.slot);if(slot)ensure(slot).bird+=Number(x.amount||0);else unattributedSales+=Number(x.amount||0)});
+ let sharedExpenses=0;
+ expenses.forEach(x=>{let slot=norm(x.slot);if(slot)ensure(slot).direct+=Number(x.amount||0);else sharedExpenses+=Number(x.amount||0)});
+ let rows=[...bySlot.values()].sort((x,y)=>numericSort(x.slot,y.slot));
+ let totalAttributedBird=rows.reduce((s,r)=>s+r.bird,0);
+ rows.forEach(r=>{
+  r.revenue=r.bird;
+  r.shared=totalAttributedBird>0?(sharedExpenses*r.bird/totalAttributedBird):0;
+  r.profit=r.revenue-r.direct-r.shared;
+ });
+ let sortedByProfit=[...rows].sort((x,y)=>y.profit-x.profit), top=sortedByProfit[0], low=sortedByProfit[sortedByProfit.length-1];
+ let unattributedManure=sum(manure,'amount');
+ $('profitSummary').innerHTML=[['Ô có dữ liệu thu/chi',rows.length],['Chi phí chung phân bổ',money(sharedExpenses)],['Thu chưa gắn mã ô',money(unattributedSales+unattributedManure)],['Ô lãi cao nhất',top?`${top.slot} (${money(Math.round(top.profit))})`:'Chưa có'],['Ô lãi thấp / lỗ nhất',low?`${low.slot} (${money(Math.round(low.profit))})`:'Chưa có']].map(x=>`<div class="card kpi"><label>${x[0]}</label><b style="font-size:18px">${typeof x[1]==='number'?fmt(x[1]):x[1]}</b></div>`).join('');
+ $('profitRows').innerHTML=rows.length?rows.map(r=>`<tr style="${r.profit<0?'background:#fff3f2':''}"><td><b>${esc(r.slot)}</b></td><td>${money(Math.round(r.bird))}</td><td><b>${money(Math.round(r.revenue))}</b></td><td>${money(Math.round(r.direct))}</td><td>${money(Math.round(r.shared))}</td><td><b style="color:${r.profit<0?'#c83b36':'#197a3d'}">${money(Math.round(r.profit))}</b></td></tr>`).join(''):'<tr><td colspan="6">Chưa có giao dịch bán hoặc chi phí nào được gắn mã ô trong kỳ này.</td></tr>';
+}
+function editCoop(id){
+ let c=db.coops.find(x=>x.id===id);if(!c)return;
+ $('coopId').value=c.id;
+ $('coopStatus').value=c.status||'Chờ đẻ';
+ $('parentStatus').value=c.parents||'Bình thường';
  const qi=coopQuickInfo(c);
- // Pairing history is the source for the original paired count/date. Existing manual statuses are preserved.
- const hasSale=(db.sales||[]).filter(x=>String(x.slot||'').padStart(3,'0')===idv).reduce((n,x)=>n+(Number(x.qty)||0),0);
- const statusDefault=pair&&hasPairCount&&hasSale<pairCount?'Đang nuôi con':(c.status||'Chờ đẻ');
- $('coopStatus').value=(c.status==='Trống'&&pair&&hasPairCount&&hasSale<pairCount)?'Đang nuôi con':statusDefault;
- $('parentStatus').value=$('coopStatus').value==='Trống'?'Không xác định':(c.parents&&c.parents!=='Chưa xác định'?c.parents:'Bình thường');toggleParentReplacementButton();
- $('coopChickCount').value=c.statusManual&&Number.isFinite(Number(c.chickCount))?c.chickCount:(hasPairCount?pairCount:($('coopStatus').value==='Trống'?0:(Number.isFinite(Number(c.chickCount))?c.chickCount:(qi.count||defaultChickCountForStatus($('coopStatus').value)))));
- if(['Đang nuôi con','Ấp và nuôi con'].includes($('coopStatus').value)&&(!Number.isFinite(Number($('coopChickCount').value))||Number($('coopChickCount').value)<=0))$('coopChickCount').value='3';
- const ageValue=derivedStage||c.chickAge||qi.stage||'';
- const ageSelect=$('coopChickAge');if(ageValue&&!Array.from(ageSelect.options).some(o=>o.value===ageValue)){const opt=document.createElement('option');opt.value=ageValue;opt.textContent=ageValue+' (tự tính từ lịch sử ghép)';ageSelect.appendChild(opt);}ageSelect.value=ageValue;
- $('coopManualStartDate').value=c.manualChickStartDate||'';
- $('coopOperationalNote').value=c.operationalNote||'';
- $('coopFlagDiIa').checked=qi.flags.includes('Tổ đi ỉa – cần theo dõi');$('coopFlagParentNeck').checked=qi.flags.includes('Bố mẹ bị nghẹo cổ');$('coopFlagDropInc').checked=qi.flags.includes('Tổ bỏ ấp');$('coopFlagTrample').checked=qi.flags.some(x=>x.includes('Bố mẹ dẫm chết chim con'));$('coopFlagChickIll').checked=qi.flags.some(x=>x.includes('Chim con chết do bệnh'));$('coopFlagWeak').checked=qi.flags.some(x=>x.includes('Chim con gầy yếu'));$('coopFlagWhiteEgg').checked=qi.flags.includes('Trứng trắng');$('coopFlagDeadEgg').checked=qi.flags.includes('Trứng chết lắc');$('quickWhiteEggSelect').value=$('coopFlagWhiteEgg').checked?'1':'0';$('quickDeadEggSelect').value=$('coopFlagDeadEgg').checked?'1':'0';if($('coopWhiteEggCount'))$('coopWhiteEggCount').value=Number(c.whiteEggQuickCount)||0;if($('coopDeadEggCount'))$('coopDeadEggCount').value=Number(c.deadEggQuickCount)||0;$('quickDiIaSelect').value=$('coopFlagDiIa').checked?'1':'0';$('quickNeckSelect').value=$('coopFlagParentNeck').checked?'1':'0';$('quickDropSelect').value=$('coopFlagDropInc').checked?'1':'0';$('quickTrampleSelect').value=$('coopFlagTrample').checked?'1':'0';$('quickIllSelect').value=$('coopFlagChickIll').checked?'1':'0';$('quickWeakSelect').value=$('coopFlagWeak').checked?'1':'0';
- const weakMatch=qi.flags.join(' ').match(/Chim con gầy yếu:?\s*(\d+)\s*con/i);$('coopWeakCount').value=weakMatch?String(Math.max(1,Math.min(3,Number(weakMatch[1])||1))):'0';$('coopTrampleCount').value='0';$('coopIllCount').value='0';
- const linked=$('coopLinkedRecordsBody');if(linked)linked.innerHTML=coopLinkedRecordsHtml(idv);
- toggleCoopChickFields();
-} 
- function coopLinkedRecordsHtml(slot){
- const key=String(slot||'').padStart(3,'0'),out=[];
- const dateText=v=>String(v||'').slice(0,10)||'—';
- const add=(title,rows,mapper)=>{const items=(rows||[]).filter(Boolean);if(!items.length)return;out.push(`<section style="margin:8px 0"><b>${esc(title)} (${items.length})</b><ul style="margin:4px 0;padding-left:20px">${items.slice().sort((a,b)=>String(b.date||b.date1||b.eggDate||'').localeCompare(String(a.date||a.date1||a.eggDate||''))).slice(0,12).map(x=>`<li>${mapper(x)}</li>`).join('')}</ul></section>`)};
- const matchesSlot=x=>String(x?.slot||'').padStart(3,'0')===key;
- const pairs=(db.pairings||[]).filter(x=>(x.slots||[]).some(v=>String(v).padStart(3,'0')===key));
- const pairIds=new Set(pairs.map(x=>x.id));
- const incubations=(db.incubations||[]).filter(x=>(x.slots||[]).some(v=>String(v).padStart(3,'0')===key));
- const drops=(db.incubationDrops||[]).filter(x=>(x.slots||[]).some(v=>String(v).padStart(3,'0')===key));
- const eggs=(db.eggs||[]).filter(matchesSlot);
- const outcomes=(db.eggOutcomes||[]).filter(matchesSlot);
- const chicks=(db.chicks||[]).filter(x=>pairIds.has(x.pairId));
- const transfers=(db.transfers||[]).filter(x=>[x.from,x.to].some(v=>String(v||'').padStart(3,'0')===key));
- const sales=(db.sales||[]).filter(matchesSlot);
- const issues=(db.issues||[]).filter(matchesSlot),incidents=(db.incidents||[]).filter(matchesSlot);
- const deaths=(db.chickDeaths||[]).filter(matchesSlot),hatchDeaths=(db.hatchDeaths||[]).filter(matchesSlot);
- const raising=(db.raisingProfiles||[]).filter(x=>String(x.slot||'').padStart(3,'0')===key);
- const supplements=(db.supplementCare||[]).filter(matchesSlot);
- const month=monthNow();
- const eggMonth=(db.eggs||[]).filter(matchesSlot).reduce((n,x)=>n+((String(x.date1||'').startsWith(month)?Number(x.count1)||0:0)+(String(x.date2||'').startsWith(month)?Number(x.count2)||0:0)),0);
- const deathMonth=(db.chickDeaths||[]).filter(x=>matchesSlot(x)&&String(x.date||'').startsWith(month)).reduce((n,x)=>n+(Number(x.count)||0),0);
- const chickDeathMonth=chicks.filter(x=>String(x.date||'').startsWith(month)).reduce((n,x)=>n+(Number(x.dead)||0),0);
- const lifetimeRaisedDeaths=chicks.reduce((n,x)=>n+(Number(x.dead)||0),0);
- const hatchDeathLifetime=(db.hatchDeaths||[]).filter(matchesSlot).reduce((n,x)=>n+(Number(x.count)||0),0);
- const incubationRounds=incubations.length;
- const raisingRounds=new Set(chicks.map(x=>x.pairId).filter(Boolean)).size;
- const statHtml=`<section style="margin:10px 0;padding:10px;border:1px solid var(--line,#ddd);border-radius:10px"><b>Thống kê ô ${esc(key)} · Tháng ${esc(month)}</b><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px"><div class="card kpi"><label>Tổng trứng đẻ trong tháng</label><b>${fmt(eggMonth)}</b></div><div class="card kpi"><label>Chim con chết ghi nhận tại ô trong tháng</label><b>${fmt(deathMonth)}</b></div><div class="card kpi"><label>Chim chết trong theo dõi nuôi con tháng này</label><b>${fmt(chickDeathMonth)}</b></div><div class="card kpi"><label>Chim con nuôi chết tích lũy</label><b>${fmt(lifetimeRaisedDeaths)}</b></div><div class="card kpi"><label>Số lần ghi nhận tổ ấp</label><b>${fmt(incubationRounds)}</b></div><div class="card kpi"><label>Số lượt nuôi con có theo dõi</label><b>${fmt(raisingRounds)}</b></div></div><p class="hint">Các số liệu được tổng hợp từ lịch sử đã lưu. “Chim con nuôi chết tích lũy” tính theo bản ghi Theo dõi/Nuôi con; số chết ghi tại hiện trạng được hiển thị riêng để tránh cộng trùng cùng một sự cố. “Số lần ghi nhận tổ ấp” là số bản ghi theo dõi có mã ô này, không tự suy đoán thành số chu kỳ ấp nếu lịch sử không ghi rõ.</p><div class="hint">Chim nở nhưng chết được ghi nhận riêng: ${fmt(hatchDeathLifetime)} con trong lịch sử.</div></section>`;
- add('Ghép con',pairs,x=>`${dateText(x.date)} · ${Number(x.birds)||0} con · ${esc((x.slots||[]).join(', '))}${x.note?' · '+esc(x.note):''}`);
- add('Theo dõi trứng',eggs,x=>`${dateText(x.date1)} / ${dateText(x.date2)} · ${Number(x.count1)||0}+${Number(x.count2)||0} trứng${x.note?' · '+esc(x.note):''}`);
- add('Kết quả trứng',outcomes,x=>`${dateText(x.date)} · ${esc(x.type||'Kết quả')} · ${Number(x.count)||0}${x.note?' · '+esc(x.note):''}`);
- add('Theo dõi tổ ấp',incubations,x=>`${dateText(x.date)} · ${esc((x.slots||[]).join(', '))} · ${esc(x.note||'')}`);
- add('Tổ bỏ ấp',drops,x=>`${dateText(x.date)} · ${esc((x.slots||[]).join(', '))} · ${esc(x.reason||x.note||'')}`);
- add('Theo dõi / nuôi con',chicks,x=>`${dateText(x.date)} · ${Number(x.alive)||0} sống / ${Number(x.dead)||0} chết${x.reason?' · '+esc(x.reason):''}${x.note?' · '+esc(x.note):''}`);
- add('Bán chim',sales,x=>`${dateText(x.date)} · ${Number(x.qty)||0} con · Phân loại ${esc(x.grade||'—')}${x.note?' · '+esc(x.note):''}`);
- add('Chuyển tổ',transfers,x=>`${dateText(x.date)} · ${esc(x.from||'—')} → ${esc(x.to||'—')} · ${Number(x.birds)||0} con${x.note?' · '+esc(x.note):''}`);
- add('Cảnh báo',issues,x=>`${dateText(x.date)} · ${esc(x.type||'')} · ${esc(x.status||'')}${x.note?' · '+esc(x.note):''}`);
- add('Sự cố nuôi con',incidents,x=>`${dateText(x.date)} · ${esc(x.type||'')} · ${Number(x.count)||0}${x.action?' · '+esc(x.action):''}${x.note?' · '+esc(x.note):''}`);
- add('Chim con chết tại ô',deaths,x=>`${dateText(x.date)} · ${Number(x.count)||0} con · ${esc(x.reason||'')}${x.note?' · '+esc(x.note):''}`);
- add('Chim nở nhưng chết',hatchDeaths,x=>`${dateText(x.date)} · ${Number(x.count)||0} con · ${esc(x.reason||'')}${x.note?' · '+esc(x.note):''}`);
- add('Ưu tiên nuôi con',raising,x=>`${esc(x.quality||'')} ${x.note?'· '+esc(x.note):''}`);
- add('Bổ sung chăm sóc',supplements,x=>`${dateText(x.date)} · ${esc(x.type||x.name||'Đã ghi nhận')}${x.note?' · '+esc(x.note):''}`);
- const pair=latestPairForCoop(key),counts=pair?pairingSlotCounts(pair):{},hasCount=!!(pair&&Object.prototype.hasOwnProperty.call(counts,key));
- const summary=pair?`<p><b>Lượt ghép gần nhất:</b> ${dateText(pair.date)} · ${hasCount?Number(counts[key])||0:'Chưa rõ'} con theo lịch sử ghép. Tuổi được tính từ ngày ghép, không lấy ngày nhập hiện trạng.</p>`:'';
- return statHtml+summary+(out.join('')||'<p class="muted">Chưa tìm thấy dữ liệu đã lưu ở các mục liên quan cho mã ô này.</p>');
+ $('coopChickCount').value=qi.count||0;
+ $('coopChickAge').value=c.chickAge||qi.stage||'';
+ if($('coopManualStartDate'))$('coopManualStartDate').value=c.manualStartDate||'';
+ const q=new Set(c.quickNotes||[]);
+ [['coopFlagDiIa','Tổ đi ỉa – cần theo dõi','quickDiIaSelect'],['coopFlagParentNeck','Bố mẹ bị nghẹo cổ','quickNeckSelect'],['coopFlagDropInc','Tổ bỏ ấp','quickDropSelect'],['coopFlagTrample','Bố mẹ dẫm chết chim con','quickTrampleSelect'],['coopFlagChickIll','Chim con chết do bệnh','quickIllSelect'],['coopFlagWhiteEgg','Trứng trắng','quickWhiteEggSelect'],['coopFlagDeadEgg','Trứng chết lắc','quickDeadEggSelect'],['coopFlagWeak','Chim con gầy yếu','quickWeakSelect']].forEach(([elId,txt,selId])=>{const hit=q.has(txt)||[...q].some(x=>x.startsWith(txt));if($(elId))$(elId).checked=hit;if($(selId))$(selId).value=hit?'1':'0';});
+ if($('coopTrampleCount'))$('coopTrampleCount').value=Number(c.trampleCount)||0;
+ if($('coopIllCount'))$('coopIllCount').value=Number(c.illCount)||0;
+ if($('coopWhiteEggCount'))$('coopWhiteEggCount').value=Number(c.whiteEggCount)||0;
+ if($('coopDeadEggCount'))$('coopDeadEggCount').value=Number(c.deadEggCount)||0;
+ if($('coopWeakCount'))$('coopWeakCount').value=String(Math.min(3,Math.max(0,Number(c.weakCount)||0)));
+ if($('coopOperationalNote'))$('coopOperationalNote').value=c.operationalNote||'';
+ updateCoopOperationalFields();
+ renderCoopDeathLogs(c.id);
+ renderCoopLinkedRecords(c.id);
+ page('coops');
 }
-function editCoop(id){$('coopId').value=id;loadCoopOperationalForm();window.scrollTo(0,0)}
-function del(key,id){if(confirm('Xóa bản ghi này?')){db[key]=db[key].filter(x=>x.id!==id);save()}}
-function isValidDateOnly(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return false;const [y,m,d]=String(value).split('-').map(Number);const t=new Date(Date.UTC(y,m-1,d));return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d;}
-function changeRecordDate(key,recordId,field='date'){const allowed={incubations:['date'],incubationDrops:['date'],eggs:['date1','date2'],pairings:['date'],incidents:['date'],issues:['date'],chicks:['date'],transfers:['date'],sales:['date'],manureSales:['date'],expenses:['date']};if(!allowed[key]?.includes(field))return;const rec=(db[key]||[]).find(x=>x.id===recordId);if(!rec||rec._source==='thao'){alert('Bản ghi đồng bộ từ app Thảo chỉ xem được tại đây.');return;}const value=prompt('Nhập ngày đúng (YYYY-MM-DD):',rec[field]||'');if(value===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){alert('Ngày không hợp lệ. Hãy nhập theo dạng YYYY-MM-DD.');return;}if(!isValidDateOnly(value)){alert('Ngày không tồn tại. Hãy kiểm tra lại ngày, tháng và năm.');return;}if(key==='incubations'&&(db.incubations||[]).some(x=>x.id!==recordId&&x.date===value)){alert('Đã có thống kê tổ ấp cho ngày này. Hãy mở bản ghi ngày đó để chỉnh sửa, tránh tạo hai bản ghi trùng ngày.');return;}rec[field]=value;save();}
-function removeEmptyQuickPair(slot){const rec=db.pairings.find(p=>p.source==='incubationQuickEntry'&&(p.slots||[]).length===1&&String(p.slots[0]).padStart(3,'0')===slot&&Number(p.birds)===0);if(!rec){alert('Không có dòng ghép 0 con để xóa.');return;}if((db.chicks||[]).some(c=>c.pairId===rec.id)){alert('Đợt ghép đã có dữ liệu theo dõi chim con nên không thể xóa.');return;}db.pairings=db.pairings.filter(p=>p.id!==rec.id);save();}
-function clearIncPairIfNotPaired(slot){const input=$('incPairQty_'+slot);const rec=db.pairings.find(p=>p.source==='incubationQuickEntry'&&(p.slots||[]).length===1&&String(p.slots[0]).padStart(3,'0')===slot);if(rec&&(db.chicks||[]).some(c=>c.pairId===rec.id)){alert('Đợt ghép đã có dữ liệu theo dõi chim con nên không thể xóa.');return;}if(rec){db.pairings=db.pairings.filter(p=>p.id!==rec.id);const coop=db.coops.find(c=>c.id===slot);if(coop&&!coop.statusManual&&coop.status==='Ấp và nuôi con')coop.status='Đang ấp';save();render();alert('Đã xóa bản ghi ghép tại tổ '+slot+'.');return;}if(input)input.value='0';alert('Tổ '+slot+' chưa có bản ghi ghép. Số nhập đã đưa về 0 và không lưu dữ liệu ghép.');}
-function saveIncubationDate(recordId){const rec=(db.incubations||[]).find(x=>x.id===recordId);if(!rec||rec._source==='thao')return;const input=$('incDateEdit_'+recordId),value=input?.value||'';if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){alert('Vui lòng chọn ngày hợp lệ.');return;}if(!isValidDateOnly(value)){alert('Ngày không tồn tại. Hãy kiểm tra lại ngày, tháng và năm.');return;}if(value===rec.date){alert('Ngày này chưa thay đổi.');return;}const duplicate=(db.incubations||[]).find(x=>x.id!==recordId&&x.date===value);if(duplicate){if(duplicate._source==='thao'){alert('Ngày đã có dữ liệu đồng bộ từ App Thảo. Không thể gộp vào bản ghi chỉ xem.');return;}const merged=[...new Set([...(duplicate.slots||[]),...(rec.slots||[])].map(x=>String(x).padStart(3,'0'))) ].sort(numericSort);duplicate.slots=merged;duplicate.count=merged.length;duplicate.note=[duplicate.note,rec.note].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');db.incubations=db.incubations.filter(x=>x.id!==recordId);save();alert('Đã chuyển danh sách tổ từ ngày '+rec.date+' sang ngày '+value+' và gộp vào ngày đã có.');return;}const oldDate=rec.date;rec.date=value;save();alert('Đã sửa ngày tổ ấp từ '+oldDate+' thành '+value+'.');}
-function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-$('coopStatus').addEventListener('change',()=>{applyCoopStatusDefaults();toggleCoopChickFields();});$('coopStatus').addEventListener('input',toggleCoopChickFields);
- // Safari on iPhone may restore the selected form value after the first render; refresh visibility when the page returns.
- window.addEventListener('pageshow',()=>{toggleCoopChickFields();});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)toggleCoopChickFields();});
- $('parentStatus').onchange=toggleParentReplacementButton;$('deathStatsDate').value=today();$('deathStatsDate').onchange=renderDeathStats;$('coopId').addEventListener('change',loadCoopOperationalForm);$('coopId').addEventListener('blur',()=>{const v=formatCoopId($('coopId').value);if(v){$('coopId').value=v;loadCoopOperationalForm();}});
-function upsertCoopQuickEggOutcome(slot,type,count){
- const n=Number(count)||0;if(!Number.isInteger(n)||n<0||n>20)return false;
- if(n===0)return true;
- db.eggOutcomes=db.eggOutcomes||[];
- const date=today();let rec=db.eggOutcomes.find(x=>x.source==='coopQuickEntry'&&x.date===date&&x.slot===slot&&x.type===type);
- if(rec){rec.count=n;rec.note='Cập nhật từ Quản lý ô';}
- else db.eggOutcomes.push({id:id(),date,slot,type,count:n,note:'Ghi nhận nhanh từ Quản lý ô',source:'coopQuickEntry'});
+function showInc(d){$('incDay').value=d;page('overview')}
+function del(col,id){if(!confirm('Xóa bản ghi này?'))return;db[col]=db[col].filter(x=>x.id!==id);save()}
+function changeRecordDate(col,id,field='date'){
+ const item=(db[col]||[]).find(x=>x.id===id);if(!item)return;
+ const next=prompt('Nhập ngày mới (YYYY-MM-DD):',item[field]||today());
+ if(next===null)return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(next.trim()))return alert('Ngày phải có dạng YYYY-MM-DD.');
+ item[field]=next.trim();
+ save();
+}
+function saveIncubationDate(id){
+ const item=(db.incubations||[]).find(x=>x.id===id);if(!item)return;
+ const next=$('incDateEdit_'+id)?.value||'';
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(next))return alert('Ngày phải có dạng YYYY-MM-DD.');
+ item.date=next;
+ save();
+ alert('Đã cập nhật ngày tổ ấp.');
+}
+function id(){return Math.random().toString(36).slice(2,10)}
+function persistLocal(showNotice=false){
+ try{
+  localStorage.setItem(localKey,JSON.stringify(db));
+ }catch(e){
+  setSync('Cảnh báo: bộ nhớ trình duyệt đầy, hãy tải bản sao lưu JSON');
+  if(showNotice)showSaveToast('Bộ nhớ trình duyệt trên iPhone đang đầy. Hãy vào Cài đặt và tải bản sao lưu JSON ngay!','warn');
+  return false;
+ }
  return true;
 }
-$('coopForm').onsubmit=e=>{e.preventDefault();let idv=formatCoopId($('coopId').value),c=db.coops.find(x=>x.id===idv);if(!c)return alert('Mã ô phải từ 001 đến 1800.');let status=$('coopStatus').value||'Chờ đẻ',count=$('coopChickCount').value;const weakCount=Number($('coopWeakCount').value)||0;if($('coopFlagWeak').checked&&!(weakCount>=1&&weakCount<=3))return alert('Nếu có chim con gầy yếu, vui lòng chọn số lượng 1, 2 hoặc 3 con.');c.status=status;const selectedParentStatus=status==='Trống'?'Không xác định':$('parentStatus').value;if(/chết/i.test(selectedParentStatus)&&c.parents!==selectedParentStatus){c.parentDeathHistory=Array.isArray(c.parentDeathHistory)?c.parentDeathHistory:[];c.parentDeathHistory.push({id:id(),date:today(),status:selectedParentStatus,note:$('coopOperationalNote')?.value.trim()||''});}c.parents=selectedParentStatus;const linkedPair=latestPairForCoop(idv),linkedCounts=linkedPair?pairingSlotCounts(linkedPair):{},hasLinkedCount=!!(linkedPair&&Object.prototype.hasOwnProperty.call(linkedCounts,idv));c.chickCount=status==='Trống'?0:(['Đang nuôi con','Ấp và nuôi con'].includes(status)?(count!==''?Number(count):defaultChickCountForStatus(status)):(hasLinkedCount?Number(linkedCounts[idv])||0:(count!==''?Number(count):defaultChickCountForStatus(status))));c.operationalNote=$('coopOperationalNote')?.value.trim()||'';c.manualChickStartDate=$('coopManualStartDate')?.value||'';const selectedAge=$('coopChickAge').value;const beforeInfo=coopQuickInfo(c);c.chickAge=selectedAge;c.chickAgeManual=!!(selectedAge&&selectedAge!==beforeInfo.derivedStage);c.quickNotes=['coopFlagDiIa','coopFlagParentNeck','coopFlagDropInc'].filter(key=>$(key).checked).map(key=>$(key).value);if($('coopFlagTrample').checked)c.quickNotes.push('Bố mẹ dẫm chết chim con');if($('coopFlagChickIll').checked)c.quickNotes.push('Chim con chết do bệnh');if($('coopFlagWeak').checked&&weakCount>0)c.quickNotes.push('Chim con gầy yếu: '+weakCount+' con');if($('coopFlagWhiteEgg').checked)c.quickNotes.push('Trứng trắng');if($('coopFlagDeadEgg').checked)c.quickNotes.push('Trứng chết lắc');const whiteEggCount=Number($('coopWhiteEggCount')?.value)||0,deadEggCount=Number($('coopDeadEggCount')?.value)||0;if(whiteEggCount<0||whiteEggCount>20||deadEggCount<0||deadEggCount>20)return alert('Số trứng trắng và trứng chết lắc phải từ 0 đến 20.');c.whiteEggQuickCount=whiteEggCount;c.deadEggQuickCount=deadEggCount;if($('coopFlagWhiteEgg').checked&&whiteEggCount>0)upsertCoopQuickEggOutcome(idv,'white',whiteEggCount);if($('coopFlagDeadEgg').checked&&deadEggCount>0)upsertCoopQuickEggOutcome(idv,'dead',deadEggCount);c.statusManual=['Ấp và nuôi con','Đang nuôi con'].includes(status);const deathRecords=[];const trample=Number($('coopTrampleCount').value)||0,ill=Number($('coopIllCount').value)||0;if($('coopFlagTrample').checked&&trample>0)deathRecords.push({id:id(),slot:idv,date:today(),count:trample,reason:'Bố mẹ dẫm chết',note:'Ghi nhận nhanh tại Thông tin hiện trạng'});if($('coopFlagChickIll').checked&&ill>0)deathRecords.push({id:id(),slot:idv,date:today(),count:ill,reason:'Bệnh',note:'Ghi nhận nhanh tại Thông tin hiện trạng'});if(deathRecords.length){db.chickDeaths=db.chickDeaths||[];db.chickDeaths.push(...deathRecords);}c.coopEntryHistory=Array.isArray(c.coopEntryHistory)?c.coopEntryHistory:[];c.coopEntryHistory.push({at:new Date().toISOString(),date:today(),status:c.status,chickCount:c.chickCount,note:c.operationalNote||'',flags:[...(c.quickNotes||[])],whiteEggCount:c.whiteEggQuickCount||0,deadEggCount:c.deadEggQuickCount||0});if(c.coopEntryHistory.length>100)c.coopEntryHistory=c.coopEntryHistory.slice(-100);const nextNumber=Number(idv)+1;save();renderDeathStats();e.target.reset();$('coopTrampleCount').value='0';$('coopIllCount').value='0';$('coopWeakCount').value='0';if($('coopWhiteEggCount'))$('coopWhiteEggCount').value='0';if($('coopDeadEggCount'))$('coopDeadEggCount').value='0';if(nextNumber<=1800){$('coopId').value=String(nextNumber).padStart(3,'0');$('coopStatus').value='Chờ đẻ';$('parentStatus').value='Bình thường';$('coopChickCount').value='0';$('coopManualStartDate').value='';}else{$('coopId').value='';$('coopStatus').value='Chờ đẻ';$('parentStatus').value='Bình thường';$('coopChickCount').value='0';alert('Đã lưu ô 1800. Bạn đã đến mã ô cuối cùng.');}toggleCoopChickFields();if($('coopId').value)loadCoopOperationalForm()};
-$('resetCoop').onclick=()=>{$('coopForm').reset();$('coopStatus').value='Chờ đẻ';$('parentStatus').value='Bình thường';$('coopChickCount').value=defaultChickCountForStatus('Chờ đẻ');$('coopTrampleCount').value='0';$('coopIllCount').value='0';$('coopWeakCount').value='0';if($('coopWhiteEggCount'))$('coopWhiteEggCount').value='0';if($('coopDeadEggCount'))$('coopDeadEggCount').value='0';toggleCoopChickFields()};$('coopSearch').oninput=render;$('coopFilter').onchange=render;$('incDay').onchange=render;
-$('incForm').onsubmit=e=>{e.preventDefault();try{const date=$('incDate').value;if(!date)throw new Error('Hãy chọn ngày thống kê.');const incoming=parseList($('incSlots').value).map(v=>{if(!/^\d{1,4}$/.test(v)||Number(v)<1||Number(v)>1800)throw new Error('Mã ô không hợp lệ: '+v+'. Mã ô phải từ 001 đến 1800.');return String(Number(v)).padStart(3,'0')});if(!incoming.length)throw new Error('Hãy nhập ít nhất một mã ô hoặc một dãy.');const old=db.incubations.find(x=>x.date===date&&x._source!=='thao');const slots=[...new Set([...(old?.slots||[]).map(v=>String(v).padStart(3,'0')),...incoming])].sort(numericSort);const note=$('incNote').value.trim();if(old){old.slots=slots;old.count=slots.length;old.note=[old.note,note].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');}else db.incubations.push({id:id(),date,slots,count:slots.length,note});slots.forEach(slot=>{const c=db.coops.find(x=>x.id===slot);if(c&&!c.statusManual&&c.status!=='Đang nuôi con'&&c.status!=='Ấp và nuôi con')c.status='Đang ấp'});save();e.target.reset();setDefaults();alert('Đã lưu '+incoming.length+' mã ô mới/được nhập. Ngày này hiện có tổng '+slots.length+' tổ ấp.');}catch(err){alert(err.message||'Không thể lưu danh sách tổ ấp.')}};
-$('raisingForm').onsubmit=e=>{e.preventDefault();let slot=$('raisingSlot').value.trim().padStart(3,'0');if(!db.coops.some(c=>c.id===slot))return alert('Mã ô phải từ 001 đến 1800.');let prior=db.raisingProfiles.find(x=>x.slot===slot)||{};let rec={...prior,slot,quality:$('raisingQuality').value,note:$('raisingNote').value.trim()};let i=db.raisingProfiles.findIndex(x=>x.slot===slot);if(i>=0)db.raisingProfiles[i]=rec;else db.raisingProfiles.push(rec);save();e.target.reset()};
-$('eggOutcomeDate').value=today();$('eggOutcomeMonth').value=monthNow();$('eggOutcomeMonth').onchange=renderEggOutcomes;
-$('eggOutcomeForm').onsubmit=e=>{e.preventDefault();let slot=$('eggOutcomeSlot').value.trim();if(!/^\d{1,4}$/.test(slot))return alert('Mã ô phải là số từ 1 đến 1800.');slot=String(Number(slot)).padStart(3,'0');if(Number(slot)<1||Number(slot)>1800||!db.coops.some(c=>c.id===slot))return alert('Mã ô phải từ 001 đến 1800.');const count=Number($('eggOutcomeCount').value);if(!Number.isInteger(count)||count<1)return alert('Số lượng phải từ 1 trở lên.');const editId=e.target.dataset.editId,old=(db.eggOutcomes||[]).find(x=>x.id===editId),rec={id:editId||id(),date:$('eggOutcomeDate').value,slot,type:$('eggOutcomeType').value,count,note:$('eggOutcomeNote').value.trim()};if(!rec.date)return alert('Hãy chọn ngày kiểm tra.');db.eggOutcomes=db.eggOutcomes||[];if(old)Object.assign(old,rec);else db.eggOutcomes.push(rec);const month=rec.date.slice(0,7);save();$('eggOutcomeMonth').value=month;resetEggOutcomeForm();renderEggOutcomes();};
-$('eggForm').onsubmit=e=>{e.preventDefault();db.eggs.push({id:id(),slot:$('eggSlot').value.trim().padStart(3,'0'),date1:$('egg1Date').value,date2:$('egg2Date').value,count1:+$('egg1Count').value||0,count2:+$('egg2Count').value||0,note:$('eggNote').value});save();e.target.reset();setDefaults()};
-$('pairForm').onsubmit=e=>{e.preventDefault();let slots=parseList($('pairSlots').value).map(x=>String(x).padStart(3,'0')),birds=+$('pairBirds').value,slotBirdCounts={};let raw=$('pairSlotCounts')?.value.trim()||'';if(raw){raw.split(/[,;]+/).forEach(part=>{let m=part.trim().match(/^(\d+)\s*[:：=]\s*(\d+)$/);if(m)slotBirdCounts[String(m[1]).padStart(3,'0')]=Number(m[2])});let sumAssigned=Object.values(slotBirdCounts).reduce((a,b)=>a+b,0);if(slots.some(x=>!Object.prototype.hasOwnProperty.call(slotBirdCounts,x))||Object.keys(slotBirdCounts).some(x=>!slots.includes(x))||sumAssigned!==birds){alert('Số con theo từng tổ phải có đủ mọi mã tổ và tổng phải bằng số chim ghép.');return}}else if(slots.length===1){slotBirdCounts[slots[0]]=birds}let editId=e.target.dataset.editId,old=editId?db.pairings.find(x=>x.id===editId):null,rec={...(old||{}),id:old?old.id:id(),date:$('pairDate').value,nests:+$('pairNests').value,birds,slots,note:$('pairNote').value,bonBo:$('pairBonBo').value==='yes',bonBoNote:$('pairBonBoNote').value.trim()};if(Object.keys(slotBirdCounts).length)rec.slotBirdCounts=slotBirdCounts;else delete rec.slotBirdCounts;if(old)Object.assign(old,rec);else db.pairings.push(rec);delete e.target.dataset.editId;e.target.querySelector('button[type=submit]').textContent='Xác nhận đã ghép';slots.forEach(s=>{let c=db.coops.find(x=>x.id===s);if(c){const perSlot=pairingSlotCounts(rec);if(Object.prototype.hasOwnProperty.call(perSlot,s))c.chickCount=Number(perSlot[s])||0;if(!c.statusManual)c.status='Ấp và nuôi con';}});save();e.target.reset();if($('pairBonBo'))$('pairBonBo').value='no';setDefaults()};
-$('turnoverDeathDate').value=today();$('turnoverDeathMonth').value=monthNow();$('turnoverDeathMonth').onchange=renderTurnoverDeaths;$('turnoverDeathForm').onsubmit=e=>{e.preventDefault();const date=$('turnoverDeathDate').value,count=Number($('turnoverDeathCount').value)||0,ageGroup=$('turnoverDeathAge').value;if(!date||!Number.isInteger(count)||count<1)return alert('Hãy nhập ngày và số chim chết lớn hơn 0.');if(!ageGroup)return alert('Hãy chọn nhóm tuổi của chim chết.');db.turnoverDeaths=db.turnoverDeaths||[];const editId=e.target.dataset.editId,rec={id:editId||id(),date,count,ageGroup,reason:$('turnoverDeathReason').value||'Chết khi đi đảo tổ',note:$('turnoverDeathNote').value.trim()};const index=db.turnoverDeaths.findIndex(x=>x.id===editId);if(index>=0)db.turnoverDeaths[index]=rec;else db.turnoverDeaths.push(rec);save();$('turnoverDeathMonth').value=date.slice(0,7);resetTurnoverDeathForm();renderTurnoverDeaths();renderDeathStats();};
-$('hatchDeathDate').value=today();$('hatchDeathForm').onsubmit=e=>{e.preventDefault();const date=$('hatchDeathDate').value,count=Number($('hatchDeathCount').value)||0;let slot=$('hatchDeathSlot').value.trim();if(slot){if(!/^\d{1,4}$/.test(slot))return alert('Mã tổ phải là số từ 1 đến 1800.');slot=String(Number(slot)).padStart(3,'0');if(!db.coops.some(c=>c.id===slot))return alert('Mã tổ phải từ 001 đến 1800.');}if(!date||count<1)return alert('Hãy nhập ngày nở và số chim chết lớn hơn 0.');db.hatchDeaths=db.hatchDeaths||[];const editId=e.target.dataset.editId,rec={id:editId||id(),date,slot,count,reason:$('hatchDeathReason').value.trim(),note:$('hatchDeathNote').value.trim()};const index=db.hatchDeaths.findIndex(x=>x.id===editId);if(index>=0)db.hatchDeaths[index]=rec;else db.hatchDeaths.push(rec);save();$('pairStatsDate').value=date;resetHatchDeathForm();renderPairingStats();};
-$('incidentForm').onsubmit=e=>{e.preventDefault();let slot=$('incidentSlot').value.trim().padStart(3,'0');if(!db.coops.some(c=>c.id===slot))return alert('Mã ô phải từ 001 đến 1800.');db.incidents=db.incidents||[];db.incidents.push({id:id(),date:$('incidentDate').value,slot,type:$('incidentType').value,count:+$('incidentCount').value||0,parents:$('incidentParents').value.trim(),reporter:$('incidentReporter').value.trim(),action:$('incidentAction').value.trim(),note:$('incidentNote').value.trim()});save();e.target.reset();setDefaults()};
+function save(showNotice=true){
+ reconcileSupplementCare();
+ recordDailyInputChanges();
+ const localOk=persistLocal(showNotice);
+ render();
+ lastSavedSnapshot=cloneDb(db);
+ if(localOk){
+  setSync('Đã lưu trên iPhone · '+new Date().toLocaleTimeString('vi-VN'));
+  if(showNotice)showSaveToast('✓ Đã lưu thao tác thành công');
+ }
+}
+$('coopForm').onsubmit=e=>{
+ e.preventDefault();
+ let v=$('coopId').value.trim().padStart(3,'0'),c=db.coops.find(x=>x.id===v);
+ if(!c)return alert('Mã ô không hợp lệ (001 đến 1800)');
+ const prevStatus=c.status||'Chờ đẻ';
+ const prevParents=c.parents||'Bình thường';
+ const nextStatus=$('coopStatus').value;
+ const nextParents=$('parentStatus').value;
+ const isRaising=['Ấp và nuôi con','Đang nuôi con'].includes(nextStatus);
+ const chickCount=isRaising?Math.max(0,Math.min(20,Number($('coopChickCount')?.value)||0)):0;
+ const chickAge=isRaising?($('coopChickAge')?.value||''):'';
+ const manualStartDate=$('coopManualStartDate')?.value||'';
+ const operationalNote=$('coopOperationalNote')?.value.trim()||'';
+ const trampleCount=Math.max(0,Math.min(20,Number($('coopTrampleCount')?.value)||0));
+ const illCount=Math.max(0,Math.min(20,Number($('coopIllCount')?.value)||0));
+ const whiteEggCount=Math.max(0,Math.min(20,Number($('coopWhiteEggCount')?.value)||0));
+ const deadEggCount=Math.max(0,Math.min(20,Number($('coopDeadEggCount')?.value)||0));
+ const weakCount=Math.max(0,Math.min(3,Number($('coopWeakCount')?.value)||0));
+ const oldNotes=Array.isArray(c.quickNotes)?c.quickNotes:[];
+ const q=[];
+ if($('coopFlagDiIa')?.checked)q.push('Tổ đi ỉa – cần theo dõi');
+ if($('coopFlagParentNeck')?.checked)q.push('Bố mẹ bị nghẹo cổ');
+ if($('coopFlagDropInc')?.checked)q.push('Tổ bỏ ấp');
+ if($('coopFlagTrample')?.checked)q.push(trampleCount>0?`Bố mẹ dẫm chết chim con (${trampleCount} con)`:'Bố mẹ dẫm chết chim con');
+ if($('coopFlagChickIll')?.checked)q.push(illCount>0?`Chim con chết do bệnh (${illCount} con)`:'Chim con chết do bệnh');
+ if($('coopFlagWhiteEgg')?.checked)q.push(whiteEggCount>0?`Trứng trắng (${whiteEggCount} trứng)`:'Trứng trắng');
+ if($('coopFlagDeadEgg')?.checked)q.push(deadEggCount>0?`Trứng chết lắc (${deadEggCount} trứng)`:'Trứng chết lắc');
+ if($('coopFlagWeak')?.checked)q.push(weakCount>0?`Chim con gầy yếu (${weakCount} con)`:'Chim con gầy yếu');
+ c.status=nextStatus;
+ c.statusManual=true;
+ c.parents=nextParents;
+ c.chickCount=chickCount;
+ c.chickAge=chickAge;
+ c.chickAgeManual=Boolean(chickAge);
+ c.manualStartDate=manualStartDate;
+ c.operationalNote=operationalNote;
+ c.trampleCount=trampleCount;
+ c.illCount=illCount;
+ c.whiteEggCount=whiteEggCount;
+ c.deadEggCount=deadEggCount;
+ c.weakCount=weakCount;
+ c.quickNotes=q;
+ c.updatedAt=new Date().toISOString();
+ const nowIso=c.updatedAt,todayStr=today();
+ const isParentDead=s=>['Chim bố chết','Chim mẹ chết','Cả chim bố và chim mẹ chết'].includes(s);
+ if(isParentDead(nextParents)&&nextParents!==prevParents){
+  c.parentDeathHistory=Array.isArray(c.parentDeathHistory)?c.parentDeathHistory:[];
+  c.parentDeathHistory.push({id:id(),date:todayStr,status:nextParents,at:nowIso});
+ }
+ const addQuickDeath=(flag,count,prevCount,reason)=>{
+  const diff=flag?Math.max(0,count-(Number(prevCount)||0)):0;
+  if(diff>0){db.chickDeaths=db.chickDeaths||[];db.chickDeaths.push({id:id(),slot:c.id,date:todayStr,count:diff,reason,note:'Ghi nhận chọn nhanh tại Quản lý ô'});}
+ };
+ addQuickDeath($('coopFlagTrample')?.checked,trampleCount,c._lastRecordedTrampleCount,'Bố mẹ dẫm chết chim con');
+ addQuickDeath($('coopFlagChickIll')?.checked,illCount,c._lastRecordedIllCount,'Chim con chết do bệnh');
+ c._lastRecordedTrampleCount=$('coopFlagTrample')?.checked?trampleCount:0;
+ c._lastRecordedIllCount=$('coopFlagChickIll')?.checked?illCount:0;
+ if($('coopFlagDropInc')?.checked&&!oldNotes.includes('Tổ bỏ ấp')){
+  db.incubationDrops=db.incubationDrops||[];
+  db.incubationDrops.push({id:id(),date:todayStr,slots:[c.id],note:'Tổ bỏ ấp (chọn nhanh tại Quản lý ô)',source:'coopQuickNote'});
+ }
+ c.coopEntryHistory=Array.isArray(c.coopEntryHistory)?c.coopEntryHistory:[];
+ c.coopEntryHistory.push({id:id(),at:nowIso,date:todayStr,status:nextStatus,parents:nextParents,chickCount,chickAge,manualStartDate,note:operationalNote,flags:[...q]});
+ if(c.coopEntryHistory.length>80)c.coopEntryHistory=c.coopEntryHistory.slice(-80);
+ const nextCoopId=(Number(v)<1800)?String(Number(v)+1).padStart(3,'0'):'001';
+ save();
+ const preservedSearch=$('coopSearch')?.value||'';
+ e.target.reset();
+ $('coopStatus').value='Chờ đẻ';
+ $('parentStatus').value='Bình thường';
+ $('coopChickCount').value='0';
+ $('coopChickAge').value='';
+ if($('coopManualStartDate'))$('coopManualStartDate').value='';
+ if($('coopOperationalNote'))$('coopOperationalNote').value='';
+ ['quickDiIaSelect','quickNeckSelect','quickDropSelect','quickTrampleSelect','quickIllSelect','quickWhiteEggSelect','quickDeadEggSelect','quickWeakSelect'].forEach(k=>{if($(k))$(k).value='0';});
+ ['coopFlagDiIa','coopFlagParentNeck','coopFlagDropInc','coopFlagTrample','coopFlagChickIll','coopFlagWhiteEgg','coopFlagDeadEgg','coopFlagWeak'].forEach(k=>{if($(k))$(k).checked=false;});
+ if($('coopTrampleCount'))$('coopTrampleCount').value='0';
+ if($('coopIllCount'))$('coopIllCount').value='0';
+ if($('coopWhiteEggCount'))$('coopWhiteEggCount').value='0';
+ if($('coopDeadEggCount'))$('coopDeadEggCount').value='0';
+ if($('coopWeakCount'))$('coopWeakCount').value='0';
+ if($('coopSearch'))$('coopSearch').value=preservedSearch;
+ $('coopId').value=nextCoopId;
+ updateCoopOperationalFields();
+ renderCoopLinkedRecords(nextCoopId);
+};
+function updateCoopOperationalFields(){
+ const st=$('coopStatus')?.value||'',ps=$('parentStatus')?.value||'';
+ const showRaising=['Ấp và nuôi con','Đang nuôi con'].includes(st);
+ if($('coopChickCountWrap'))$('coopChickCountWrap').style.display=showRaising?'block':'none';
+ if($('coopChickAgeWrap'))$('coopChickAgeWrap').style.display=showRaising?'block':'none';
+ if($('addNewParentsBtn'))$('addNewParentsBtn').style.display=['Chim bố chết','Chim mẹ chết','Cả chim bố và chim mẹ chết'].includes(ps)?'inline-flex':'none';
+ if(showRaising&&Number($('coopChickCount')?.value)===0)$('coopChickCount').value='3';
+}
+function stepCoopChickCount(delta){const el=$('coopChickCount');if(!el)return;const v=Number(el.value);el.value=Math.max(0,Math.min(20,(Number.isFinite(v)?v:0)+delta));}
+function addNewParentsToCoop(){
+ const slot=formatCoopId($('coopId')?.value||'');if(!slot)return alert('Nhập mã ô từ 001 đến 1800 trước.');
+ const c=db.coops.find(x=>x.id===slot);if(!c)return;
+ const info=prompt('Ghi chú chim bố mẹ mới được thêm vào ô '+slot+' (ví dụ: bổ sung chim mái mới):','Thêm chim bố mẹ mới');if(info===null)return;
+ const date=today(),nowIso=new Date().toISOString();
+ c.parentReplacementHistory=Array.isArray(c.parentReplacementHistory)?c.parentReplacementHistory:[];
+ c.parentReplacementHistory.push({id:id(),date,previousStatus:c.parents,info:info.trim()||'Thêm chim bố mẹ mới',at:nowIso});
+ c.parents='Đang theo dõi';$('parentStatus').value='Đang theo dõi';c.updatedAt=nowIso;
+ save();renderCoopLinkedRecords(slot);alert('Đã ghi nhận thêm chim bố mẹ mới cho ô '+slot+' và giữ nguyên lịch sử cặp cũ.');
+}
+function renderCoopLinkedRecords(rawSlot){
+ const box=$('coopLinkedRecordsBody');if(!box)return;
+ const slot=formatCoopId(rawSlot);
+ if(!slot){box.innerHTML='<span class="hint">Nhập mã ô hợp lệ (001–1800) để xem toàn bộ dữ liệu liên quan.</span>';return;}
+ const c=db.coops.find(x=>x.id===slot)||{id:slot};
+ const incDates=(db.incubations||[]).filter(x=>(x.slots||[]).map(v=>String(v).padStart(3,'0')).includes(slot)).map(x=>x.date).sort().reverse();
+ const eggs=(db.eggs||[]).filter(x=>String(x.slot||'').padStart(3,'0')===slot).slice(-3).reverse();
+ const pairs=(db.pairings||[]).filter(x=>(x.slots||[]).map(v=>String(v).padStart(3,'0')).includes(slot)).slice(-3).reverse();
+ const transfers=(db.transfers||[]).filter(x=>[x.from,x.to].map(v=>String(v||'').padStart(3,'0')).includes(slot)).slice(-3).reverse();
+ const sales=(db.sales||[]).filter(x=>String(x.slot||'').padStart(3,'0')===slot).slice(-3).reverse();
+ const issues=(db.issues||[]).filter(x=>String(x.slot||'').padStart(3,'0')===slot).slice(-3).reverse();
+ const incidents=(db.incidents||[]).filter(x=>String(x.slot||'').padStart(3,'0')===slot).slice(-3).reverse();
+ const deaths=(db.chickDeaths||[]).filter(x=>String(x.slot||'').padStart(3,'0')===slot).slice(-3).reverse();
+ const eggOutcomes=(db.eggOutcomes||[]).filter(x=>String(x.slot||'').padStart(3,'0')===slot).slice(-3).reverse();
+ const lines=[];
+ lines.push(`<b>Hiện trạng đang lưu:</b> ${esc(c.status||'Chờ đẻ')} · Bố mẹ: ${esc(c.parents||'Bình thường')}${Number(c.chickCount)>0?` · ${fmt(c.chickCount)} con trên ổ`:''}${c.chickAge?` · ${esc(c.chickAge)}`:''}`);
+ if(c.manualStartDate)lines.push(`<b>Ngày bắt đầu nuôi con / nhập hiện trạng:</b> ${esc(c.manualStartDate)}`);
+ if(c.operationalNote)lines.push(`<b>Ghi chú bổ sung:</b> ${esc(c.operationalNote)}`);
+ if(incDates.length)lines.push(`<b>Theo dõi tổ ấp:</b> ${incDates.slice(0,5).map(esc).join(', ')}`);
+ if(eggs.length)lines.push(`<b>Theo dõi trứng:</b> ${eggs.map(x=>`Q1 ${x.date1||'—'} (${x.count1||0}), Q2 ${x.date2||'—'} (${x.count2||0})`).join(' · ')}`);
+ if(eggOutcomes.length)lines.push(`<b>Trứng trắng / chết lắc:</b> ${eggOutcomes.map(x=>`${x.date} ${x.type==='white'?'Trứng trắng':'Trứng chết lắc'} (${x.count})`).join(' · ')}`);
+ if(pairs.length)lines.push(`<b>Ghép con:</b> ${pairs.map(x=>{const cnt=pairingSlotCounts(x)[slot];return `${x.date} (${cnt!==undefined?cnt:x.birds} con${x.bonBo?' · BÓN BỘ':''})`}).join(' · ')}`);
+ if(transfers.length)lines.push(`<b>Chuyển tổ:</b> ${transfers.map(x=>`${x.date}: ${x.from} → ${x.to} (${x.birds} con)`).join(' · ')}`);
+ if(sales.length)lines.push(`<b>Chim bán:</b> ${sales.map(x=>`${x.date} (${x.qty} con · Loại ${x.grade})`).join(' · ')}`);
+ if(issues.length)lines.push(`<b>Cảnh báo:</b> ${issues.map(x=>`${x.date} ${issueTypeName(x.type)}`).join(' · ')}`);
+ if(incidents.length)lines.push(`<b>Sự cố nuôi con:</b> ${incidents.map(x=>`${x.date} (${x.count} con · ${x.note||x.type})`).join(' · ')}`);
+ if(deaths.length)lines.push(`<b>Chim con chết:</b> ${deaths.map(x=>`${x.date}: ${x.count} con (${x.reason||''})`).join(' · ')}`);
+ if((c.parentDeathHistory||[]).length)lines.push(`<b>Lịch sử bố mẹ chết:</b> ${c.parentDeathHistory.map(x=>`${x.date} (${x.status})`).join(' · ')}`);
+ if((c.parentReplacementHistory||[]).length)lines.push(`<b>Lịch sử thêm bố mẹ mới:</b> ${c.parentReplacementHistory.map(x=>`${x.date}: ${x.info}`).join(' · ')}`);
+ box.innerHTML=lines.map(x=>`<div style="margin:4px 0">${x}</div>`).join('');
+}
+$('coopStatus')?.addEventListener('change',updateCoopOperationalFields);
+$('parentStatus')?.addEventListener('change',updateCoopOperationalFields);
+$('coopId')?.addEventListener('input',e=>renderCoopLinkedRecords(e.target.value));
+$('coopId')?.addEventListener('change',e=>{const idv=formatCoopId(e.target.value);if(idv&&db.coops.some(x=>x.id===idv))editCoop(idv);});
+$('resetCoop').onclick=()=>{$('coopForm').reset();$('coopStatus').value='Chờ đẻ';$('parentStatus').value='Bình thường';$('coopChickCount').value='0';$('coopChickAge').value='';if($('coopManualStartDate'))$('coopManualStartDate').value='';if($('coopOperationalNote'))$('coopOperationalNote').value='';['quickDiIaSelect','quickNeckSelect','quickDropSelect','quickTrampleSelect','quickIllSelect','quickWhiteEggSelect','quickDeadEggSelect','quickWeakSelect'].forEach(k=>{if($(k))$(k).value='0';});['coopFlagDiIa','coopFlagParentNeck','coopFlagDropInc','coopFlagTrample','coopFlagChickIll','coopFlagWhiteEgg','coopFlagDeadEgg','coopFlagWeak'].forEach(k=>{if($(k))$(k).checked=false;});if($('coopTrampleCount'))$('coopTrampleCount').value='0';if($('coopIllCount'))$('coopIllCount').value='0';if($('coopWhiteEggCount'))$('coopWhiteEggCount').value='0';if($('coopDeadEggCount'))$('coopDeadEggCount').value='0';if($('coopWeakCount'))$('coopWeakCount').value='0';updateCoopOperationalFields();renderCoopLinkedRecords('');};
+$('coopSearch').oninput=render;$('coopFilter').onchange=render;$('incDay').onchange=render;$('eggMonth').onchange=render;$('eggOutcomeMonth')?.addEventListener('change',renderEggOutcomes);$('transferMonth').onchange=render;$('salesMonth').onchange=render;$('expenseMonth').onchange=render;$('manureMonth').onchange=render;$('reportPeriod').onchange=render;
+$('deathStatsDate')?.addEventListener('change',renderDeathStats);
+$('turnoverDeathMonth')?.addEventListener('change',renderTurnoverDeaths);
+$('turnoverDeathForm')?.addEventListener('submit',e=>{
+ e.preventDefault();
+ const date=$('turnoverDeathDate').value||today(),count=Number($('turnoverDeathCount').value),ageGroup=$('turnoverDeathAge').value,reason=$('turnoverDeathReason').value||'Chết khi đi đảo tổ',note=$('turnoverDeathNote').value.trim();
+ if(!Number.isInteger(count)||count<1)return alert('Số chim chết phải là số nguyên từ 1 trở lên.');
+ if(!ageGroup)return alert('Vui lòng chọn nhóm tuổi chim chết.');
+ db.turnoverDeaths=db.turnoverDeaths||[];
+ const editId=e.target.dataset.editId;
+ if(editId){const old=db.turnoverDeaths.find(x=>x.id===editId);if(old)Object.assign(old,{date,count,ageGroup,reason,note,updatedAt:new Date().toISOString()});}
+ else db.turnoverDeaths.push({id:id(),date,count,ageGroup,reason,note,createdAt:new Date().toISOString()});
+ save();resetTurnoverDeathForm();renderTurnoverDeaths();renderDeathStats();
+});
+$('eggOutcomeForm')?.addEventListener('submit',e=>{
+ e.preventDefault();
+ let slot=$('eggOutcomeSlot').value.trim();
+ if(!/^\d{1,4}$/.test(slot))return alert('Mã ô phải là số từ 001 đến 1800.');
+ slot=String(Number(slot)).padStart(3,'0');
+ if(Number(slot)<1||Number(slot)>1800)return alert('Mã ô phải nằm trong khoảng 001 đến 1800.');
+ const date=$('eggOutcomeDate').value||today(),type=$('eggOutcomeType').value,count=Number($('eggOutcomeCount').value),note=$('eggOutcomeNote').value.trim();
+ if(!Number.isInteger(count)||count<1)return alert('Số lượng trứng phải là số nguyên từ 1 trở lên.');
+ db.eggOutcomes=db.eggOutcomes||[];
+ const editId=e.target.dataset.editId;
+ if(editId){const old=db.eggOutcomes.find(x=>x.id===editId);if(old)Object.assign(old,{date,slot,type,count,note,updatedAt:new Date().toISOString()});}
+ else db.eggOutcomes.push({id:id(),date,slot,type,count,note,createdAt:new Date().toISOString()});
+ save();resetEggOutcomeForm();showEggOutcomeDetail(slot);
+});
+function updateExpenseAmount(){let qty=Number($('expenseQty').value||0),price=Number($('expensePrice').value||0);$('expenseAmount').value=(qty>0&&price>=0)?money(Math.round(qty*price)):'';}
+$('expenseQty').oninput=updateExpenseAmount;$('expensePrice').oninput=updateExpenseAmount;
+$('expenseReset').onclick=()=>{$('expenseForm').reset();$('expenseDate').value=today();$('expenseQty').value=1;$('expenseUnit').value='lần';$('expenseAmount').value='';};
+$('expenseForm').onsubmit=e=>{e.preventDefault();let qty=Number($('expenseQty').value||0),price=Number($('expensePrice').value||0),amount=Math.round(qty*price);let slot=$('expenseSlot').value.trim();if(slot){if(!/^\d{1,4}$/.test(slot)||Number(slot)<1||Number(slot)>1800)return alert('Mã ô phải từ 001 đến 1800 hoặc để trống.');slot=slot.padStart(3,'0');}db.expenses.push({id:id(),date:$('expenseDate').value,category:$('expenseCategory').value,name:$('expenseName').value.trim(),qty,unit:$('expenseUnit').value.trim()||'lần',price,amount,slot,vendor:$('expenseVendor').value.trim(),note:$('expenseNote').value.trim()});e.target.reset();$('expenseDate').value=today();$('expenseQty').value=1;$('expenseUnit').value='lần';$('expenseAmount').value='';save()};
+$('manureForm').onsubmit=e=>{e.preventDefault();db.manureSales.push({id:id(),date:$('manureDate').value,amount:Number($('manureAmount').value||0)});e.target.reset();$('manureDate').value=today();save()};
+$('incForm').onsubmit=e=>{e.preventDefault();let slots;try{slots=parseList($('incSlots').value).map(x=>x.padStart(3,'0'));}catch(err){alert(err.message);return;}if(slots.some(x=>!/^\d{3,4}$/.test(x)||Number(x)<1||Number(x)>1800)){alert('Mã ô chỉ được nằm trong khoảng 001 đến 1800.');return;}let count=$('incCount').value?+$('incCount').value:slots.length,date=$('incDate').value;db.incubations=db.incubations.filter(x=>x.date!==date);db.incubations.push({id:id(),date,slots,count,note:$('incNote').value});slots.forEach(s=>{let c=db.coops.find(x=>x.id===s);if(c&&!c.statusManual)c.status='Đang ấp'});e.target.reset();$('incDate').value=today();save()};
+$('raisingForm').onsubmit=e=>{e.preventDefault();let slot=$('raisingSlot').value.trim().padStart(3,'0');if(!db.coops.some(x=>x.id===slot))return alert('Mã ô không hợp lệ (001 đến 1800)');db.raisingProfiles=db.raisingProfiles.filter(x=>x.slot!==slot);db.raisingProfiles.push({slot,quality:$('raisingQuality').value,note:$('raisingNote').value.trim()});e.target.reset();save()};
+$('eggForm').onsubmit=e=>{e.preventDefault();let slot=$('eggSlot').value.trim().padStart(3,'0'),c1=+$('egg1Count').value||0,c2=+$('egg2Count').value||0;db.eggs.push({id:id(),slot,date1:$('egg1Date').value,date2:$('egg2Date').value,count1:c1,count2:c2,note:$('eggNote').value});let c=db.coops.find(x=>x.id===slot);if(c&&!c.statusManual)c.status='Chờ đẻ';e.target.reset();$('egg1Date').value=$('egg2Date').value=today();$('egg1Count').value=$('egg2Count').value=1;save()};
+$('pairForm').onsubmit=e=>{e.preventDefault();let slots;try{slots=parseList($('pairSlots').value).map(x=>x.padStart(3,'0'));}catch(err){alert(err.message);return;}if(slots.some(x=>!/^\d{3,4}$/.test(x)||Number(x)<1||Number(x)>1800)){alert('Mã ô chỉ được nằm trong khoảng 001 đến 1800.');return;}const birds=+$('pairBirds').value||0;const slotBirdCounts={};const rawCounts=$('pairSlotCounts')?.value.trim()||'';if(rawCounts){rawCounts.split(/[,;]+/).forEach(part=>{const m=part.trim().match(/^(\d+)\s*[:：=]\s*(\d+)$/);if(m)slotBirdCounts[String(m[1]).padStart(3,'0')]=Number(m[2]);});const entered=Object.values(slotBirdCounts).reduce((a,b)=>a+b,0);if(slots.some(x=>!Object.prototype.hasOwnProperty.call(slotBirdCounts,x))||Object.keys(slotBirdCounts).some(x=>!slots.includes(x))||entered!==birds){alert('Nếu nhập số con theo từng tổ, cần nhập đủ mọi mã ô đã chọn và tổng phải bằng Số chim ghép.');return;}}else if(slots.length===1){slotBirdCounts[slots[0]]=birds;}const pairDate=$('pairDate').value,bonBo=$('pairBonBo')?.value==='yes',bonBoNote=$('pairBonBoNote')?.value.trim()||'';const payload={id:id(),date:pairDate,nests:+$('pairNests').value,birds,slots,note:$('pairNote').value,bonBo,bonBoNote};if(Object.keys(slotBirdCounts).length)payload.slotBirdCounts=slotBirdCounts;db.pairings.push(payload);slots.forEach(s=>{let c=db.coops.find(x=>x.id===s);if(c){if(Object.prototype.hasOwnProperty.call(slotBirdCounts,s))c.chickCount=slotBirdCounts[s];if(!c.statusManual)c.status='Ấp và nuôi con'}});e.target.reset();$('pairDate').value=today();if($('pairBonBo'))$('pairBonBo').value='no';$('pairStatsDate').value=pairDate;save();renderPairingStats();};
+$('hatchDeathForm')?.addEventListener('submit',e=>{e.preventDefault();const date=$('hatchDeathDate').value||today(),count=Number($('hatchDeathCount').value),reason=$('hatchDeathReason').value.trim(),note=$('hatchDeathNote').value.trim();let slot=$('hatchDeathSlot').value.trim();if(slot){if(!/^\d{1,4}$/.test(slot)||Number(slot)<1||Number(slot)>1800)return alert('Mã tổ phải là số từ 001 đến 1800 hoặc để trống.');slot=String(Number(slot)).padStart(3,'0');}if(!Number.isInteger(count)||count<1)return alert('Số chim nở nhưng chết phải là số nguyên từ 1 trở lên.');db.hatchDeaths=db.hatchDeaths||[];const editId=e.target.dataset.editId;if(editId){const old=db.hatchDeaths.find(x=>x.id===editId);if(old)Object.assign(old,{date,slot,count,reason,note,updatedAt:new Date().toISOString()});}else db.hatchDeaths.push({id:id(),date,slot,count,reason,note,createdAt:new Date().toISOString()});$('pairStatsDate').value=date;save();resetHatchDeathForm();renderPairingStats();});
+$('incidentForm').onsubmit=e=>{e.preventDefault();let slot=$('incidentSlot').value.trim().padStart(3,'0');if(!db.coops.some(x=>x.id===slot))return alert('Mã ô không hợp lệ (001 đến 1800)');db.incidents.push({id:id(),date:$('incidentDate').value,slot,type:$('incidentType').value,count:+$('incidentCount').value||0,parents:$('incidentParents').value.trim(),reporter:$('incidentReporter').value.trim(),action:$('incidentAction').value.trim(),note:$('incidentNote').value.trim()});e.target.reset();$('incidentDate').value=today();save()};
+$('issueFilter').onchange=renderIssues;
+$('blacklistForm')?.addEventListener('submit',saveBlacklistForm);$('blacklistSearch')?.addEventListener('input',renderParentBlacklist);$('blacklistFilter')?.addEventListener('change',renderParentBlacklist);
+$('supplementLogForm')?.addEventListener('submit',e=>{e.preventDefault();saveSupplementLog();});$('supplementReset')?.addEventListener('click',resetSupplementForm);
 $('issueForm').onsubmit=e=>{
  e.preventDefault();
  const slot=normalizeIssueSlot($('issueSlot').value);
- if(!slot)return alert('Mã tổ phải từ 001 đến 1800.');
- if(!db.coops.some(c=>c.id===slot))return alert('Không tìm thấy mã ô '+slot+'.');
- const type=$('issueType').value;
+ if(!slot||!db.coops.some(x=>x.id===slot))return alert('Mã tổ không hợp lệ (001 đến 1800)');
  const date=$('issueDate').value||today();
- const trampleCount=type==='trample'?Math.max(0,Number($('issueTrampleCount')?.value)||0):0;
+ const type=$('issueType').value;
+ const status=$('issueStatus').value;
+ const reporter=$('issueReporter').value.trim();
+ let action=$('issueAction').value.trim();
+ let note=$('issueNote').value.trim();
+ const trampleCount=type==='trample'?Math.max(0,Math.min(20,Number($('issueTrampleCount')?.value)||0)):0;
  const transferMode=type==='trample'?($('issueTransferMode')?.value||'none'):'none';
- let fromSlot='',toSlot='',transferBirds=0,transferLabel='';
+ let fromSlot='',toSlot='',transferBirds=0;
  if(transferMode!=='none'){
-  fromSlot=normalizeIssueSlot($('issueFromSlot')?.value||slot);
+  fromSlot=normalizeIssueSlot($('issueFromSlot')?.value||'');
   toSlot=normalizeIssueSlot($('issueToSlot')?.value||'');
-  transferBirds=Math.max(1,Number($('issueTransferBirds')?.value)||1);
-  if(!fromSlot||!toSlot)return alert('Vui lòng nhập đầy đủ mã tổ chuyển đi và tổ chuyển đến (001–1800).');
-  if(fromSlot===toSlot)return alert('Tổ chuyển đi và tổ chuyển đến phải khác nhau.');
-  transferLabel=transferMode==='1_to_2'
-   ?`Chuyển tổ (1 chuyển 2): ${fromSlot} → ${toSlot} (${transferBirds} con)`
-   :transferMode==='2_to_1'
-   ?`Chuyển tổ (2 chuyển 1): ${fromSlot} → ${toSlot} (${transferBirds} con)`
-   :`Chuyển tổ: ${fromSlot} → ${toSlot} (${transferBirds} con)`;
+  transferBirds=Math.max(1,Math.min(20,Number($('issueTransferBirds')?.value)||1));
+  if(!fromSlot||!toSlot)return alert('Vui lòng nhập đầy đủ Tổ chuyển đi và Tổ chuyển đến (001 đến 1800).');
+  if(fromSlot===toSlot)return alert('Tổ chuyển đi và tổ chuyển đến không được trùng nhau.');
  }
- const trampleLabel=type==='trample'&&trampleCount>0?`Dẫm ${trampleCount} con`:'';
- const noteParts=[trampleLabel,transferLabel,$('issueNote').value.trim()].filter(Boolean);
+ if(trampleCount>0){
+  const trampleTag=`Bố mẹ dẫm chết ${trampleCount} con`;
+  if(!note.includes(trampleTag))note=note?`${trampleTag} · ${note}`:trampleTag;
+  db.chickDeaths=db.chickDeaths||[];
+  db.chickDeaths.push({id:id(),slot,date,count:trampleCount,reason:'Bố mẹ dẫm chết chim con',note:note||'Ghi nhận tại mục Cảnh báo'});
+ }
+ if(transferMode!=='none'&&fromSlot&&toSlot){
+  const transferLabel=transferMode==='1_to_2'?'1 chuyển 2':transferMode==='2_to_1'?'2 chuyển 1':`${fromSlot} → ${toSlot}`;
+  const transferTag=`Chuyển tổ (${transferLabel}: ${fromSlot} → ${toSlot}, ${transferBirds} con) · ô ${fromSlot} chuyển Chờ đẻ`;
+  action=action?`${action} · ${transferTag}`:transferTag;
+  db.transfers=db.transfers||[];
+  db.transfers.push({id:id(),date,from:fromSlot,to:toSlot,birds:transferBirds,note:note||`Chuyển tổ từ Cảnh báo (${transferLabel})`});
+  setCoopWaitingStatus(fromSlot);
+  if(slot!==fromSlot)setCoopWaitingStatus(slot);
+ }
  db.issues=db.issues||[];
  db.issues.push({
   id:id(),
@@ -1243,306 +1536,168 @@ $('issueForm').onsubmit=e=>{
   fromSlot,
   toSlot,
   transferBirds,
-  status:$('issueStatus').value,
-  reporter:$('issueReporter').value.trim(),
-  action:$('issueAction').value.trim(),
-  note:noteParts.join(' · '),
+  status,
+  reporter,
+  action,
+  note,
   createdAt:new Date().toISOString(),
   history:[]
  });
- if(type==='trample'&&trampleCount>0){
-  db.chickDeaths=db.chickDeaths||[];
-  db.chickDeaths.push({id:id(),slot,date,count:trampleCount,reason:'Bố mẹ dẫm chết',note:transferLabel||$('issueNote').value.trim()||'Ghi nhận tại mục Cảnh báo'});
-  db.incidents=db.incidents||[];
-  db.incidents.push({id:id(),date,slot,type:'trample',count:trampleCount,parents:'',reporter:$('issueReporter').value.trim(),action:$('issueAction').value.trim()||transferLabel,note:$('issueNote').value.trim()});
- }
- if(transferMode!=='none'){
-  db.transfers=db.transfers||[];
-  db.transfers.push({id:id(),date,from:fromSlot,to:toSlot,birds:transferBirds,note:[transferLabel,$('issueNote').value.trim()].filter(Boolean).join(' · ')});
-  setCoopWaitingStatus(fromSlot);
-  setCoopWaitingStatus(slot);
- }
- save();
  e.target.reset();
- setDefaults();
- if($('issueType'))$('issueType').value='trample';
+ $('issueDate').value=today();
  if($('issueTramplePreset'))$('issueTramplePreset').value='1';
  if($('issueTrampleCount'))$('issueTrampleCount').value='1';
  if($('issueTransferMode'))$('issueTransferMode').value='none';
+ if($('issueTransferBirds'))$('issueTransferBirds').value='1';
  toggleIssueTrampleTransferUI();
- if(transferMode!=='none'){
-  alert(`Đã ghi nhận ${trampleLabel||'sự cố'} và ${transferLabel}. Ô ${fromSlot} đã tự chuyển sang trạng thái Chờ đẻ.`);
- }
+ save();
 };
-$('issueFilter').onchange=renderIssues;
-$('blacklistForm').onsubmit=saveBlacklistForm;$('blacklistSearch').oninput=renderParentBlacklist;$('blacklistFilter').onchange=renderParentBlacklist;$('blacklistStartDate').value=today();$('blacklistSlot').addEventListener('change',()=>{const v=formatCoopId($('blacklistSlot').value);if(v){$('blacklistSlot').value=v;prepareBlacklistGeneration(v);}});
-$('supplementLogForm').onsubmit=e=>{e.preventDefault();saveSupplementLog()};$('supplementReset').onclick=resetSupplementForm;
-$('chickForm').onsubmit=e=>{e.preventDefault();let pairId=$('chickPair').value;if(!pairId)return alert('Hãy tạo đợt ghép trước.');db.chicks.push({id:id(),pairId,date:$('chickDate').value,alive:+$('chickAlive').value,dead:+$('chickDead').value,reason:$('chickReason').value,note:$('chickNote').value});save();e.target.reset();setDefaults()};
-$('transferForm').onsubmit=e=>{e.preventDefault();db.transfers.push({id:id(),date:$('transferDate').value,from:$('fromSlot').value.trim().padStart(3,'0'),to:$('toSlot').value.trim().padStart(3,'0'),birds:+$('transferBirds').value,note:$('transferNote').value});save();e.target.reset();setDefaults()};
-$('priceForm').onsubmit=e=>{e.preventDefault();db.prices={1:+$('price1').value,2:+$('price2').value,3:+$('price3').value};save();alert('Đã lưu đơn giá.')};
-function updateExpenseAmount(){let q=+$('expenseQty').value||0,p=+$('expensePrice').value||0;$('expenseAmount').value=money(q*p)}
-$('expenseQty').oninput=updateExpenseAmount;$('expensePrice').oninput=updateExpenseAmount;
-$('expenseReset').onclick=()=>$('expenseForm').reset();
-$('expenseForm').onsubmit=e=>{e.preventDefault();let qty=+$('expenseQty').value,price=+$('expensePrice').value;db.expenses.push({id:id(),date:$('expenseDate').value,category:$('expenseCategory').value,name:$('expenseName').value.trim(),qty,unit:$('expenseUnit').value.trim(),price,amount:qty*price,slot:$('expenseSlot').value.trim()?$('expenseSlot').value.trim().padStart(3,'0'):'',vendor:$('expenseVendor').value.trim(),note:$('expenseNote').value.trim()});save();e.target.reset();$('expenseQty').value=1;setDefaults();updateExpenseAmount()};
-$('manureForm').onsubmit=e=>{e.preventDefault();let amount=+$('manureAmount').value;if(!Number.isFinite(amount)||amount<0)return;db.manureSales.push({id:id(),date:$('manureDate').value,amount});save();e.target.reset();setDefaults()};
-$('manureMonth').onchange=render;
-$('expenseMonth').onchange=render;
-$('saleGrade').onchange=()=>$('salePrice').value=db.prices[$('saleGrade').value];
-$('salePairId')?.addEventListener('change',()=>{const v=$('salePairId').value;if(!v)return;const [pairId,slot]=v.split('|');$('saleSlot').value=slot;const row=saleBatchRows().find(x=>String(x.pairId)===pairId&&x.slot===slot);if(row)$('saleQty').max=String(row.remaining);});
-$('saleForm').onsubmit=e=>{e.preventDefault();let qty=+$('saleQty').value,price=+$('salePrice').value,link=$('salePairId')?.value||'',pairId='',slot=$('saleSlot').value.trim()? $('saleSlot').value.trim().padStart(3,'0'):'';if(link){[pairId,slot]=link.split('|');const row=saleBatchRows().find(x=>String(x.pairId)===pairId&&x.slot===slot);if(!row)return alert('Không tìm thấy lượt ghép được chọn. Vui lòng chọn lại.');if(qty>row.remaining)return alert('Số chim bán vượt số còn lại của ô '+slot+'. Hiện còn '+row.remaining+' con.');}else if(slot){const candidates=saleBatchRows().filter(x=>x.slot===slot&&x.remaining>0&&x.age>=25);if(candidates.length>1)return alert('Ô '+slot+' có nhiều đợt ghép còn chim. Hãy chọn đúng đợt ghép ở danh sách liên kết để tránh trừ nhầm.');if(candidates.length===1){pairId=candidates[0].pairId;if(qty>candidates[0].remaining)return alert('Số chim bán vượt số còn lại của ô '+slot+'. Hiện còn '+candidates[0].remaining+' con.');}}db.sales.push({id:id(),date:$('saleDate').value,grade:$('saleGrade').value,qty,price,amount:qty*price,slot,pairId:pairId||'',note:$('saleNote').value});save();e.target.reset();setDefaults();$('salePrice').value=db.prices[1];if($('salePairId'))$('salePairId').value='';};
-['eggMonth','transferMonth','salesMonth','reportPeriod'].forEach(x=>$(x).onchange=render);
-function renderReports(){let p=$('reportPeriod').value,now=new Date(),start=new Date(now);if(p==='week')start.setDate(now.getDate()-6);if(p==='month'){start.setDate(1)}if(p==='quarter'){start.setMonth(Math.floor(now.getMonth()/3)*3,1)}if(p==='year'){start.setMonth(0,1)}let a=start.toISOString().slice(0,10),b=today();let eggs=db.eggs.filter(x=>(x.date1>=a&&x.date1<=b)||(x.date2>=a&&x.date2<=b));let pairs=db.pairings.filter(x=>dateIn(x.date,a,b)),ch=db.chicks.filter(x=>dateIn(x.date,a,b)),sales=db.sales.filter(x=>dateIn(x.date,a,b));let expenses=db.expenses.filter(x=>dateIn(x.date,a,b)),manure=db.manureSales.filter(x=>dateIn(x.date,a,b));let vals=[['Trứng',eggs.reduce((s,x)=>s+(x.date1>=a&&x.date1<=b?+x.count1:0)+(x.date2>=a&&x.date2<=b?+x.count2:0),0)],['Chim ghép',sum(pairs,'birds')],['Chim sống',sum(ch,'alive')],['Chim chết',sum(ch,'dead')],['Chim bán',sum(sales,'qty')],['Doanh thu chim',money(sum(sales,'amount'))],['Doanh thu phân',money(sum(manure,'amount'))],['Tổng doanh thu',money(sum(sales,'amount')+sum(manure,'amount'))],['Chi phí',money(sum(expenses,'amount'))],['Lãi tạm tính',money(sum(sales,'amount')+sum(manure,'amount')-sum(expenses,'amount'))]];$('reportKpis').innerHTML=vals.map(x=>`<div class="card kpi"><label>${x[0]}</label><b style="font-size:21px">${fmt(x[1])}</b></div>`).join('');
-
-let periodSales=db.sales.filter(x=>dateIn(x.date,a,b)),periodManure=db.manureSales.filter(x=>dateIn(x.date,a,b)),periodCosts=db.expenses.filter(x=>dateIn(x.date,a,b));
-let coopMap=new Map();
-function coopRec(slot){if(!slot)return null;let key=String(slot).padStart(3,'0');if(!coopMap.has(key))coopMap.set(key,{slot:key,bird:0,direct:0,shared:0,revenue:0,profit:0});return coopMap.get(key)}
-periodSales.forEach(x=>{let r=coopRec(x.slot);if(r)r.bird+=+x.amount||0});
-let sharedCosts=0;
-periodCosts.forEach(x=>{let r=coopRec(x.slot);if(r)r.direct+=+x.amount||0;else sharedCosts+=+x.amount||0});
-let revenueAll=0;coopMap.forEach(r=>{r.revenue=r.bird;revenueAll+=r.revenue});
-coopMap.forEach(r=>{r.shared=revenueAll>0?sharedCosts*r.revenue/revenueAll:0;r.profit=r.revenue-r.direct-r.shared});
-let ranked=[...coopMap.values()].sort((x,y)=>y.profit-x.profit);
-$('profitSummary').innerHTML=[
-['Ô có ghi nhận thu/chi',ranked.length],
-['Doanh thu chim gắn mã ô',money(revenueAll)],
-['Chi phí trực tiếp gắn ô',money(sum(periodCosts.filter(x=>x.slot),'amount'))],
-['Chi phí chung phân bổ',money(sharedCosts)],
-['Lãi tạm tính các ô',money(revenueAll-sum(periodCosts,'amount'))]
-].map(x=>`<div class="card kpi"><label>${x[0]}</label><b style="font-size:20px">${fmt(x[1])}</b></div>`).join('');
-$('profitRows').innerHTML=ranked.map(r=>`<tr><td><b>${r.slot}</b></td><td>${money(r.bird)}</td><td>${money(r.revenue)}</td><td>${money(r.direct)}</td><td>${money(r.shared)}</td><td><b style="color:${r.profit<0?'#c83b36':'#197a3d'}">${money(r.profit)}</b></td></tr>`).join('')||'<tr><td colspan="6">Chưa có giao dịch gắn mã ô trong kỳ.</td></tr>';
-
-let year=now.getFullYear(),months=Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0'));let stats=months.map(m=>{let key=year+'-'+m,ee=db.eggs.filter(x=>(x.date1||'').startsWith(key)||(x.date2||'').startsWith(key));return {m,eggs:ee.reduce((s,x)=>s+((x.date1||'').startsWith(key)?+x.count1:0)+((x.date2||'').startsWith(key)?+x.count2:0),0),paired:sum(db.pairings.filter(x=>x.date.startsWith(key)),'birds'),alive:sum(db.chicks.filter(x=>x.date.startsWith(key)),'alive'),sold:sum(db.sales.filter(x=>x.date.startsWith(key)),'qty'),manureRevenue:sum(db.manureSales.filter(x=>x.date.startsWith(key)),'amount'),cost:sum(db.expenses.filter(x=>x.date.startsWith(key)),'amount')}});let max=Math.max(1,...stats.flatMap(x=>[x.eggs,x.paired,x.alive,x.sold,x.manureRevenue,x.cost]));$('chart').innerHTML=stats.map(x=>`<div class="barline"><b>${x.m}/${year}</b><div class="bar"><i style="width:${100*x.eggs/max}%"></i></div><span>${fmt(x.eggs)} trứng</span><div></div><div class="bar"><i style="width:${100*x.paired/max}%;background:#4c91d6"></i></div><span>${fmt(x.paired)} ghép</span><div></div><div class="bar"><i style="width:${100*x.alive/max}%;background:#e6a23c"></i></div><span>${fmt(x.alive)} sống</span><div></div><div class="bar"><i style="width:${100*x.sold/max}%;background:#bd6cc2"></i></div><span>${fmt(x.sold)} bán</span><div></div><div class="bar"><i style="width:${100*x.cost/max}%;background:#d96b55"></i></div><span>${money(x.cost)} chi</span><div></div><div class="bar"><i style="width:${100*x.manureRevenue/max}%;background:#2d9c83"></i></div><span>${money(x.manureRevenue)} bán phân</span></div>`).join('')}
-function download(name,content,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('chickForm').onsubmit=e=>{e.preventDefault();db.chicks.push({id:id(),pairId:$('chickPair').value,alive:+$('chickAlive').value,dead:+$('chickDead').value,reason:$('chickReason').value,date:$('chickDate').value,note:$('chickNote').value});e.target.reset();$('chickDate').value=today();save()};
+$('transferForm').onsubmit=e=>{e.preventDefault();db.transfers.push({id:id(),date:$('transferDate').value,from:$('fromSlot').value.trim().padStart(3,'0'),to:$('toSlot').value.trim().padStart(3,'0'),birds:+$('transferBirds').value,note:$('transferNote').value});e.target.reset();$('transferDate').value=today();save()};
+$('priceForm').onsubmit=e=>{e.preventDefault();db.prices={1:+$('price1').value||0,2:+$('price2').value||0,3:+$('price3').value||0};save()};
+$('saleGrade').onchange=()=>{$('salePrice').value=db.prices[$('saleGrade').value]||0};
+$('salePairId')?.addEventListener('change',e=>{const opt=e.target.selectedOptions?.[0];if(opt?.dataset?.slot)$('saleSlot').value=opt.dataset.slot;});
+$('saleForm').onsubmit=e=>{e.preventDefault();let qty=+$('saleQty').value,price=+$('salePrice').value;let slot=$('saleSlot').value.trim();if(slot){if(!/^\d{1,4}$/.test(slot)||Number(slot)<1||Number(slot)>1800)return alert('Mã ô phải từ 001 đến 1800 hoặc để trống.');slot=slot.padStart(3,'0');}const pairId=$('salePairId')?.value||'';db.sales.push({id:id(),date:$('saleDate').value,pairId,grade:$('saleGrade').value,qty,price,amount:qty*price,slot,note:$('saleNote').value});e.target.reset();$('saleDate').value=today();$('salePrice').value=db.prices[1];save()};
+$('exportBtn').onclick=()=>{let rows=[['Loai','Ngay','Chi_tiet','So_luong','Thanh_tien','Ghi_chu']];db.eggs.forEach(x=>rows.push(['Trung',x.date1||x.date2,x.slot,+x.count1+ +x.count2,'',x.note]));db.pairings.forEach(x=>rows.push(['Ghep_con',x.date,x.slots.join(' '),x.birds,'',x.note]));db.sales.forEach(x=>rows.push(['Ban_chim',x.date,'Loai '+x.grade,x.qty,x.amount,x.note]));db.manureSales.forEach(x=>rows.push(['Ban_phan',x.date,'Doanh thu phan',1,x.amount,'']));db.expenses.forEach(x=>rows.push(['Chi_phi',x.date,x.category+' - '+x.name,x.qty,x.amount,[x.unit,x.vendor,x.note].filter(Boolean).join(' | ')]));let csv='\ufeff'+rows.map(r=>r.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\n');download('bao-cao-trai-chim-'+today()+'.csv',csv,'text/csv')};
+function xmlEsc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function exportExcelWorkbook(){
- const escXml=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
  const sheets=[
- ['Tong quan',[['Chỉ tiêu','Giá trị'],['Số ô',db.coops.length],['Tổng trứng',db.eggs.reduce((s,x)=>s+(+x.count1||0)+(+x.count2||0),0)],['Số đợt ghép',db.pairings.length],['Chim đã ghép',sum(db.pairings,'birds')],['Chim sống cập nhật',sum(db.chicks,'alive')],['Chim chết cập nhật',sum(db.chicks,'dead')],['Số sự cố',(db.incidents||[]).length]]],
- ['Trung nhat',[['Mã ô','Ngày quả 1','SL quả 1','Ngày quả 2','SL quả 2','Tổng','Ghi chú'],...db.eggs.map(x=>[x.slot,x.date1,x.count1,x.date2,x.count2,(+x.count1||0)+(+x.count2||0),x.note])]],
- ['To ap',[['Ngày ghi nhận','Số tổ','Danh sách mã ô','Ghi chú'],...db.incubations.map(x=>[x.date,x.count,[...(x.slots||[])].sort(numericSort).join(', '),x.note])]],
- ['Bo ap',[['Ngày','Mã ô','Ghi chú'],...(db.incubationDrops||[]).flatMap(x=>(x.slots||[]).map(slot=>[x.date,slot,x.note]))]],
- ['Ghep con',[['Ngày xác nhận','Số tổ','Số chim','Mã ô','Kiểm tra ngày 3','Ngày kiểm tra 3','Kiểm tra ngày 5','Ngày kiểm tra 5','Ghi chú tình trạng ghép','Chú ý kiểm tra sau ghép','Tình trạng chim tại tổ ấp','Đánh dấu chú ý','Ghi chú cũ'],...db.pairings.map(x=>[x.date,x.nests,x.birds,[...(x.slots||[])].sort(numericSort).join(', '),x.checkDay3Done?'Đã kiểm tra':'Chưa',x.checkDay3Date||'',x.checkDay5Done?'Đã kiểm tra':'Chưa',x.checkDay5Date||'',x.incPairNote||'',x.incPairAlert||'',x.bonBo?'BÓN BỘ':'',x.bonBoNote||'',x.incPairStatus||'Không xác định',x.incPairAttention?'Có':'Không',x.note])]],
- ['Su co',[['Ngày','Mã ô','Loại sự cố','Số chim ảnh hưởng','Bố mẹ','Người ghi','Xử lý','Ghi chú'],...(db.incidents||[]).map(x=>[x.date,x.slot,x.type,x.count,x.parents,x.reporter,x.action,x.note])]],
- ['Canh bao',[['Ngày','Mã tổ','Vấn đề','Trạng thái','Người ghi','Biện pháp','Ghi chú'],...(db.issues||[]).map(x=>[x.date,x.slot,issueTypeName(x.type),issueStatusName(x.status),x.reporter,x.action,x.note])]],
- ['Ke hoach ap',[['Thời gian','Mã tổ','Ngày trứng','Số trứng','Quyết định','Lý do'],...(db.incubationPlans||[]).map(x=>[x.decidedAt||x.createdAt,x.slot,x.eggDate,x.eggCount,x.status,x.reason||''])]],
- ['Chim con',[['Ngày cập nhật','Ngày ghép','Số sống','Số chết','Lý do','Ghi chú'],...db.chicks.map(x=>{let p=db.pairings.find(p=>p.id===x.pairId);return [x.date,p?.date||'',x.alive,x.dead,x.reason,x.note]})]],
- ['Chim chet dao to',[['Ngày','Nhóm tuổi','Số chim chết','Nguyên nhân','Ghi chú'],...(db.turnoverDeaths||[]).map(x=>[x.date,x.ageGroup||'Chưa phân loại',x.count,x.reason,x.note])]],
- ['Chuyen to',[['Ngày','Tổ cũ','Tổ mới','Số chim','Ghi chú'],...db.transfers.map(x=>[x.date,x.from,x.to,x.birds,x.note])]],
- ['Ban chim',[['Ngày','Phân loại','Số lượng','Đơn giá','Thành tiền','Mã ô','Ghi chú'],...db.sales.map(x=>[x.date,x.grade,x.qty,x.price,x.amount,x.slot,x.note])]],
- ['Chi phi',[['Ngày','Nhóm','Tên khoản','Số lượng','Đơn vị','Đơn giá','Thành tiền','Mã ô','Nhà cung cấp','Ghi chú'],...db.expenses.map(x=>[x.date,x.category,x.name,x.qty,x.unit,x.price,x.amount,x.slot,x.vendor,x.note])]],
- ['O chuong',[['Mã ô','Đã có dữ liệu','Tình trạng sử dụng','Ngày bắt đầu theo dõi','Thông tin cặp bố mẹ','Ghi chú nền','Trạng thái sản xuất hiện tại','Tình trạng bố mẹ','Số chim con trên ổ','Giai đoạn nuôi con','Mục chú ý chọn nhanh','Lịch sử bố mẹ chết','Lịch sử thêm bố mẹ mới'],...db.coops.map(c=>[c.id,profileDone(c)?'Đã có dữ liệu':'Chưa có dữ liệu',c.baseInfo?.useStatus||'',c.baseInfo?.startDate||'',c.baseInfo?.parentInfo||'',c.baseInfo?.note||'',c.status||'',c.parents||'',coopQuickInfo(c).count||'',coopQuickInfo(c).stage||'',coopQuickInfo(c).flags.join(' · '),(c.parentDeathHistory||[]).map(x=>`${x.date}: ${x.status} ${x.note||''}`).join(' | '),(c.parentReplacementHistory||[]).map(x=>`${x.date}: ${x.info||'Đã thêm bố mẹ mới'}`).join(' | ')])]],
- ['Tien do nhap lieu',[['Ngày','Mục nhập liệu','Số bản ghi','Mã/bản ghi đã thao tác'],...Object.entries(db.dailyInputLog||{}).flatMap(([date,e])=>Object.entries(e.categories||{}).map(([label,v])=>[date,label,(v.items||[]).length,(v.items||[]).join(', ')]))]],
- ['Du lieu khoi phuc',[['Phần','JSON dữ liệu đầy đủ'],...(()=>{const raw=JSON.stringify(backupPayload()),parts=[];for(let i=0;i<raw.length;i+=10000)parts.push([parts.length+1,raw.slice(i,i+30000)]);return parts})()]]
+  ['Coops_1800',['Ma_o','Trang_thai','So_con_dang_nuoi','Giai_doan_nuoi','Tinh_trang_bo_me','Ghi_chu_chon_nhanh','Tinh_trang_su_dung','Bat_dau_theo_doi','Thong_tin_bo_me','Ghi_chu_nen'],db.coops.map(c=>{const qi=coopQuickInfo(c);return [c.id,c.status||'',qi.count||0,qi.stage||'',c.parents||'',qi.flags.join(' | '),c.baseInfo?.useStatus||'',c.baseInfo?.startDate||'',c.baseInfo?.parentInfo||'',c.baseInfo?.note||'']})],
+  ['Theo_doi_trung',['ID','Ma_o','Ngay_qua_1','SL_qua_1','Ngay_qua_2','SL_qua_2','Ghi_chu'],db.eggs.map(x=>[x.id,x.slot,x.date1||'',x.count1||0,x.date2||'',x.count2||0,x.note||''])],
+  ['Theo_doi_to_ap',['ID','Ngay','So_to_ap','Danh_sach_o','Ghi_chu'],db.incubations.map(x=>[x.id,x.date||'',x.count||0,(x.slots||[]).join(', '),x.note||''])],
+  ['Ghep_con',['ID','Ngay_ghep','So_to','So_chim','Ma_o','Kiem_tra_ngay_3','Kiem_tra_ngay_5','Ghi_chu'],db.pairings.map(x=>[x.id,x.date||'',x.nests||0,x.birds||0,(x.slots||[]).join(', '),x.checkDay3Done?x.checkDay3Date||'Da kiem tra':'Chua',x.checkDay5Done?x.checkDay5Date||'Da kiem tra':'Chua',x.note||''])],
+  ['Chim_con',['ID','Ngay','ID_dot_ghep','Song_on_dinh','Chet','Ly_do','Ghi_chu'],db.chicks.map(x=>[x.id,x.date||'',x.pairId||'',x.alive||0,x.dead||0,x.reason||'',x.note||''])],
+  ['Chuyen_to',['ID','Ngay','To_di','To_den','So_chim','Ghi_chu'],db.transfers.map(x=>[x.id,x.date||'',x.from||'',x.to||'',x.birds||0,x.note||''])],
+  ['Chim_ban',['ID','Ngay','ID_dot_ghep','Ma_o','Phan_loai','So_luong','Don_gia','Thanh_tien','Ghi_chu'],db.sales.map(x=>[x.id,x.date||'',x.pairId||'',x.slot||'',x.grade||'',x.qty||0,x.price||0,x.amount||0,x.note||''])],
+  ['Doanh_thu_phan',['ID','Ngay','So_tien'],db.manureSales.map(x=>[x.id,x.date||'',x.amount||0])],
+  ['Chi_phi',['ID','Ngay','Nhom','Ten_khoan_chi','So_luong','Don_vi','Don_gia','Thanh_tien','Ma_o','Nha_cung_cap','Ghi_chu'],db.expenses.map(x=>[x.id,x.date||'',x.category||'',x.name||'',x.qty||0,x.unit||'',x.price||0,x.amount||0,x.slot||'',x.vendor||'',x.note||''])],
+  ['Canh_bao_va_su_co',['Loai','ID','Ngay','Ma_o','Noi_dung','Trang_thai','Ghi_chu'],[...(db.issues||[]).map(x=>['Canh_bao',x.id,x.date||'',x.slot||'',issueTypeName(x.type),issueStatusName(x.status),[x.action,x.note].filter(Boolean).join(' | ')]),...(db.incidents||[]).map(x=>['Su_co',x.id,x.date||'',x.slot||'',x.type||'',x.count||0,[x.action,x.note].filter(Boolean).join(' | ')])]],
+  ['Tien_do_nhap_ngay',['Ngay','Muc','So_ban_ghi','Danh_sach_ma'],Object.entries(db.dailyInputLog||{}).flatMap(([d,v])=>Object.entries(v.categories||{}).map(([k,c])=>[d,k,(c.items||[]).length,(c.items||[]).join(', ')]))]
  ];
- let xml='<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
- for(const [name,rows] of sheets){xml+=`<Worksheet ss:Name="${name}"><Table>`;for(const row of rows){xml+='<Row>';for(const val of row){let numeric=typeof val==='number'&&Number.isFinite(val);xml+=`<Cell><Data ss:Type="${numeric?'Number':'String'}">${escXml(val)}</Data></Cell>`}xml+='</Row>'}xml+='</Table></Worksheet>'}
- xml+='</Workbook>';let blob=new Blob(['\ufeff',xml],{type:'application/vnd.ms-excel;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='So_lieu_trai_chim_'+today()+'.xls';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const body=sheets.map(([name,headers,rows])=>{
+  const tr=[headers,...rows].map((r,ri)=>'<Row>'+r.map(v=>{const num=ri>0&&typeof v==='number'&&Number.isFinite(v);return `<Cell><Data ss:Type="${num?'Number':'String'}">${xmlEsc(v)}</Data></Cell>`;}).join('')+'</Row>').join('');
+  return `<Worksheet ss:Name="${xmlEsc(name.slice(0,31))}"><Table>${tr}</Table></Worksheet>`;
+ }).join('');
+ const xml=`<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${body}</Workbook>`;
+ download('so-du-lieu-trai-chim-'+today()+'.xls',xml,'application/vnd.ms-excel;charset=utf-8');
+ if($('backupStatus'))$('backupStatus').textContent='Đã xuất sổ Excel nhiều trang lúc '+new Date().toLocaleTimeString('vi-VN');
 }
-$('excelBtn').onclick=exportExcelWorkbook;
-$('exportBtn').onclick=()=>{let rows=[['Nhóm','Ngày','Mã ô/Thông tin','Số lượng','Chi tiết']];db.eggs.forEach(x=>rows.push(['Trứng',x.date1||x.date2,x.slot,+x.count1 + +x.count2,`Q1 ${x.date1}; Q2 ${x.date2}`]));(db.incidents||[]).forEach(x=>rows.push(['Sự cố',x.date,x.slot,x.count,`${x.type}; ${x.parents||''}; ${x.action||''}; ${x.note||''}`]));(db.issues||[]).forEach(x=>rows.push(['Cảnh báo',x.date,x.slot,issueStatusName(x.status),`${issueTypeName(x.type)}; ${x.reporter||''}; ${x.action||''}; ${x.note||''}`]));db.incubationDrops.forEach(x=>rows.push(['Bỏ ấp',x.date,x.slots.join(' '),x.slots.length,x.note||'']));db.pairings.forEach(x=>rows.push(['Ghép con',x.date,x.slots.join(' '),x.birds,`${x.nests} tổ`]));db.chicks.forEach(x=>rows.push(['Chim con',x.date,x.pairId,x.alive+x.dead,`Sống ${x.alive}; chết ${x.dead}; ${x.reason}`]));(db.chickDeaths||[]).forEach(x=>rows.push(['Chim con chết tại ô',x.date,x.slot,x.count,`${x.reason||''}; ${x.note||''}`]));(db.hatchDeaths||[]).forEach(x=>rows.push(['Chim nở nhưng chết',x.date,x.slot||'',x.count,`${x.reason||''}; ${x.note||''}`]));(db.turnoverDeaths||[]).forEach(x=>rows.push(['Chim chết khi đảo tổ',x.date,'Không xác định tổ',x.count,`Nhóm tuổi: ${x.ageGroup||'Chưa phân loại'}; ${x.reason||''}; ${x.note||''}`]));db.transfers.forEach(x=>rows.push(['Chuyển tổ',x.date,`${x.from} -> ${x.to}`,x.birds,x.note]));db.sales.forEach(x=>rows.push(['Bán',x.date,'Loại '+x.grade,x.qty,money(x.amount)]));db.manureSales.forEach(x=>rows.push(['Doanh thu phân chim',x.date,'Toàn trại','',money(x.amount)]));db.expenses.forEach(x=>rows.push(['Chi phí: '+x.category,x.date,x.name,x.qty,`${x.unit}; đơn giá ${x.price}; thành tiền ${x.amount}; ${x.note}`]));download('bao-cao-trai-chim.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8')};
-function backupPayload(){return {format:'pigeon-farm-backup',version:4,createdAt:new Date().toISOString(),farmDB:JSON.parse(JSON.stringify(db)),thaoDB:thaoLiveData?JSON.parse(JSON.stringify(thaoLiveData)):null,notes:'Dữ liệu App Thảo là bản sao chỉ đọc mà App chính nhận được tại thời điểm sao lưu.'}}
-// ===== CHẾ ĐỘ OFFLINE: IndexedDB là kho dữ liệu chính trên iPhone =====
-const OFFLINE_DB_NAME='PigeonFarmOfflineDB';
-const OFFLINE_STORE='records';
-let offlineSaveQueue=Promise.resolve();
-
-function openOfflineDB(){
- return new Promise((resolve,reject)=>{
-  if(!('indexedDB' in window)){reject(new Error('Trình duyệt không hỗ trợ IndexedDB'));return;}
-  const req=indexedDB.open(OFFLINE_DB_NAME,1);
-  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(OFFLINE_STORE))d.createObjectStore(OFFLINE_STORE);};
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error||new Error('Không mở được kho dữ liệu offline'));
- });
+function runJsonBackup(){
+ const payload={version:2,exportedAt:new Date().toISOString(),source:'PigeonFarmMainApp',data:db,thaoMirror:thaoLiveData};
+ download('sao-luu-trai-chim-'+today()+'.json',JSON.stringify(payload,null,2),'application/json');
+ if($('backupStatus'))$('backupStatus').textContent='Đã tải bản sao lưu JSON lúc '+new Date().toLocaleTimeString('vi-VN');
 }
-async function offlineGet(key='main'){
- const d=await openOfflineDB();
- return new Promise((resolve,reject)=>{
-  const tx=d.transaction(OFFLINE_STORE,'readonly'),req=tx.objectStore(OFFLINE_STORE).get(key);
-  req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error||new Error('Không đọc được dữ liệu'));
-  tx.oncomplete=()=>d.close();
- });
-}
-async function offlinePut(key,value){
- const d=await openOfflineDB();
- return new Promise((resolve,reject)=>{
-  const tx=d.transaction(OFFLINE_STORE,'readwrite');
-  tx.objectStore(OFFLINE_STORE).put(value,key);
-  tx.oncomplete=()=>{d.close();resolve(true);};
-  tx.onerror=()=>{const e=tx.error||new Error('Không ghi được dữ liệu');d.close();reject(e);};
-  tx.onabort=()=>{const e=tx.error||new Error('Giao dịch lưu bị hủy');d.close();reject(e);};
- });
-}
-function offlineDataScore(value){
- if(!value||!Array.isArray(value.coops))return -1;
- let score=0;
- const arrays=['supplementCare','incubations','incubationDrops','raisingProfiles','eggPhotoLogs','incidents','issues','eggs','pairings','chicks','chickDeaths','hatchDeaths','turnoverDeaths','transfers','sales','expenses','manureSales','incubationPlans','eggOutcomes','parentBlacklist'];
- for(const key of arrays)if(Array.isArray(value[key]))score+=value[key].length*10;
- score+=(value.coops||[]).filter(c=>c&&(c.status&&c.status!=='Trống'||c.parents&&c.parents!=='Bình thường'||c.baseInfo||c.quickNotes?.length||c.note)).length;
- score+=Object.keys(value.dailyInputLog||{}).length*3;
- return score;
-}
-function legacyLocalData(){
- const keys=[];
- try{
-  if(localStorage.getItem('pigeonFarmDB'))keys.push('pigeonFarmDB');
-  for(let i=0;i<localStorage.length;i++){
-   const k=localStorage.key(i);
-   if(k&&/^pigeonFarmDB_/.test(k)&&!keys.includes(k))keys.push(k);
-  }
- }catch(e){}
- const candidates=[];
- for(const key of keys){
-  try{const raw=JSON.parse(localStorage.getItem(key)||'null');const value=raw?.farmDB||raw;if(value&&Array.isArray(value.coops))candidates.push({key,value,savedAt:raw?.savedAt||'',score:offlineDataScore(value)});}catch(e){}
- }
- candidates.sort((a,b)=>(b.key==='pigeonFarmDB')-(a.key==='pigeonFarmDB')||b.score-a.score);
- return candidates[0]||null;
-}
-function save(){
- if(!db||!Array.isArray(db.coops)){
-  const err=new Error('Dữ liệu không hợp lệ; đã dừng lưu để bảo vệ dữ liệu.');
-  setSync('LỖI LƯU DỮ LIỆU');showSaveToast(err.message,'error');return Promise.reject(err);
- }
- try{
-  reconcileSupplementCare();recordDailyInputChanges();
-  const snapshot=JSON.parse(JSON.stringify(db));
-  for(const key of ['incubations','incubationDrops','eggs','transfers'])if(Array.isArray(snapshot[key]))snapshot[key]=snapshot[key].filter(x=>x._source!=='thao');
-  render();
-  offlineSaveQueue=offlineSaveQueue.catch(()=>{}).then(async()=>{
-   const savedAt=new Date().toISOString();
-   const payload={farmDB:snapshot,savedAt,format:'pigeon-farm-offline-v1'};
-   try{
-    const existing=await offlineGet('main');
-    const existingDb=existing?.farmDB||existing;
-    if(existingDb&&offlineDataScore(existingDb)>0&&offlineDataScore(snapshot)===0&&!window.__allowClearAllData){
-     throw new Error('Phát hiện dữ liệu đang trống, đã chặn ghi đè để bảo vệ dữ liệu gốc.');
-    }
-    await offlinePut('main',payload);
-    const check=await offlineGet('main');
-    const verified=check?.farmDB||check;
-    if(!verified||JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Dữ liệu đọc kiểm tra không trùng với dữ liệu vừa lưu.');
-    try{localStorage.setItem('pigeonFarmDB',JSON.stringify(payload));}catch(_){}
-    lastSavedSnapshot=cloneDb(db);
-    setSync('Đã lưu thành công trên iPhone · Offline');
-    showSaveToast('✓ Đã lưu thành công trên iPhone');
-    return true;
-   }catch(idbError){
-    try{
-     localStorage.setItem('pigeonFarmDB',JSON.stringify(payload));
-     const check=JSON.parse(localStorage.getItem('pigeonFarmDB')||'null');
-     const verified=check?.farmDB||check;
-     if(!verified||JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Không xác minh được dữ liệu dự phòng.');
-     lastSavedSnapshot=cloneDb(db);
-     setSync('Đã lưu dự phòng trong Safari · IndexedDB đang lỗi');
-     showSaveToast('Đã lưu dự phòng trong Safari. Hãy sao lưu JSON.', 'warn');
-     return true;
-    }catch(localError){
-     const err=new Error('Không lưu được dữ liệu. '+(localError?.message||idbError?.message||''));
-     setSync('LỖI LƯU DỮ LIỆU: '+err.message);showSaveToast('✕ Lưu thất bại: '+err.message,'error');
-     throw err;
-    }
-   }
-  });
-  return offlineSaveQueue;
- }catch(err){setSync('LỖI LƯU DỮ LIỆU: '+(err?.message||err));showSaveToast('✕ Lưu thất bại: '+(err?.message||err),'error');return Promise.reject(err);}
-}
-
-function downloadBackup(){const payload=backupPayload();download('sao-luu-trai-chim-'+today()+'.json',JSON.stringify(payload,null,2),'application/json');$('backupStatus')&&($('backupStatus').textContent='Đã tạo file sao lưu lúc '+new Date().toLocaleString('vi-VN'));}
-function restoreFromFile(file){
+function handleJsonRestore(file){
  if(!file)return;
- file.text().then(async raw=>{
-  const parsed=JSON.parse(raw);
-  const x=parsed?.farmDB||parsed;
-  if(!x||!Array.isArray(x.coops)||!Array.isArray(x.pairings)||!Array.isArray(x.eggs))throw new Error('Cấu trúc file không hợp lệ');
-  if(!confirm('Trước khi khôi phục, app sẽ lưu bản dự phòng hiện tại trên thiết bị. Khôi phục sẽ thay dữ liệu App chính hiện tại bằng dữ liệu trong file. Bản dữ liệu App Thảo sẽ không bị ghi đè. Tiếp tục?'))return;
-  try{await offlinePut('preRestore-'+Date.now(),backupPayload());}catch(_){}
-  db=normalizeDb(x);
-  if($('coopProfileId'))$('coopProfileId').value='';
-  await save();
-  alert('Đã khôi phục dữ liệu App chính. Ứng dụng hoạt động độc lập, không kết nối App Thảo.');
- }).catch(err=>{
-  if(err?.message)alert('Không khôi phục được: '+err.message);
-  else alert('Tệp sao lưu không hợp lệ.');
- }).finally(()=>{
-  const a=$('restoreFile'),b=$('settingsRestoreFile');
-  if(a)a.value='';if(b)b.value='';
- });
-}
-if($('backupBtn'))$('backupBtn').onclick=downloadBackup;
-if($('settingsBackupBtn'))$('settingsBackupBtn').onclick=downloadBackup;
-if($('settingsExcelBtn'))$('settingsExcelBtn').onclick=exportExcelWorkbook;
-if($('restoreFile'))$('restoreFile').onchange=e=>restoreFromFile(e.target.files[0]);
-if($('settingsRestoreFile'))$('settingsRestoreFile').onchange=e=>restoreFromFile(e.target.files[0]);
-
-async function restoreFromExcel(file){
- if(!file)return;
- try{
-  const raw=await file.text(),doc=new DOMParser().parseFromString(raw,'application/xml');
-  if(doc.querySelector('parsererror'))throw new Error('File không phải sổ Excel XML do App xuất.');
-  const sheets=[...doc.getElementsByTagNameNS('*','Worksheet')];
-  const target=sheets.find(x=>(x.getAttribute('ss:Name')||x.getAttribute('Name')||'')==='Du lieu khoi phuc');
-  if(!target)throw new Error('Không tìm thấy trang “Du lieu khoi phuc”. Hãy dùng file Excel sao lưu đầy đủ do App xuất.');
-  const rows=[...target.getElementsByTagNameNS('*','Row')].slice(1);
-  const chunks=rows.map(row=>{const cells=[...row.getElementsByTagNameNS('*','Data')];return cells[1]?.textContent||'';});
-  const payload=JSON.parse(chunks.join(''));
-  const x=payload?.farmDB;
-  if(!x||!Array.isArray(x.coops)||!Array.isArray(x.eggs)||!Array.isArray(x.pairings))throw new Error('Dữ liệu trong Excel không đúng cấu trúc sao lưu.');
-  if(!confirm('Khôi phục toàn bộ App chính từ file Excel? App sẽ lưu bản dự phòng hiện tại trên iPhone trước. Ứng dụng hoạt động độc lập, không kết nối App Thảo. Tiếp tục?'))return;
-  try{await offlinePut('preExcelRestore-'+Date.now(),backupPayload());}catch(_){}
-  db=normalizeDb(x);
-  if($('coopProfileId'))$('coopProfileId').value='';
-  await save();
-  alert('Đã khôi phục dữ liệu App chính từ Excel. Ứng dụng hoạt động độc lập, không kết nối App Thảo.');
- }catch(err){
-  alert('Không khôi phục được Excel: '+(err?.message||'File không hợp lệ.'));
- }finally{
-  if($('settingsExcelRestoreFile'))$('settingsExcelRestoreFile').value='';
- }
-}
-if($('settingsExcelRestoreFile'))$('settingsExcelRestoreFile').onchange=e=>restoreFromExcel(e.target.files[0]);
-if($('clearBtn'))$('clearBtn').onclick=()=>{if(confirm('Bạn chắc chắn muốn xóa toàn bộ dữ liệu đã nhập? Hãy tải sao lưu trước.')){window.__allowClearAllData=true;db=blank();save().finally(()=>{window.__allowClearAllData=false;});}};
-
-async function bootOffline(){
- $('mainApp').style.display='block';
- try{
-  const stored=await offlineGet('main');
-  const idbCandidate=stored?.farmDB||stored;
-  const legacy=legacyLocalData();
-  const legacyCandidate=legacy?.value?.farmDB||legacy?.value||null;
-  const idbScore=offlineDataScore(idbCandidate),legacyScore=offlineDataScore(legacyCandidate);
-  let candidate=idbCandidate,source='IndexedDB';
-  const idbSavedAt=stored?.savedAt||'';
-  const legacyIsNewer=!!(legacyCandidate&&legacy?.savedAt&&idbSavedAt&&legacy.savedAt>idbSavedAt);
-  if(legacyCandidate&&(legacyScore>idbScore||legacyIsNewer)){candidate=legacyCandidate;source='bản dự phòng Safari';}
-  if(!candidate||!Array.isArray(candidate.coops)){
-   db=blank();
-   await offlinePut('main',{farmDB:db,savedAt:new Date().toISOString(),format:'pigeon-farm-offline-v1'});
-   setSync('Ứng dụng mới · dữ liệu sẽ lưu trên iPhone khi bạn nhập.');
-  }else{
-   db=normalizeDb(candidate);
-   if(source==='bản dự phòng Safari'){
-    await offlinePut('main',{farmDB:db,savedAt:legacy?.value?.savedAt||new Date().toISOString(),format:'pigeon-farm-offline-v1'});
-    setSync('Đã khôi phục dữ liệu từ bản dự phòng Safari · Offline');
-   }else setSync('Đã tải dữ liệu từ bộ nhớ iPhone · Offline');
-  }
-  localKey='pigeonFarmDB';currentUser=null;cloudReady=false;cloudRef=null;
-  lastSavedSnapshot=cloneDb(db);activityTrackingReady=true;
-  setDefaults();toggleCoopChickFields();
-  if($('coopProfileId'))$('coopProfileId').value='';
-  render();
-  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
-   navigator.serviceWorker.register('./sw.js').then(()=>setSync('Offline sẵn sàng · dữ liệu lưu trên iPhone')).catch(()=>setSync('Đã tải dữ liệu trên iPhone · chưa cài được bộ nhớ offline của trang'));
-  }
- }catch(e){
+ let r=new FileReader();
+ r.onload=()=>{
   try{
-   const legacy=legacyLocalData();const fallback=legacy?.value?.farmDB||legacy?.value||JSON.parse(localStorage.getItem('pigeonFarmDB')||'null')||blank();
-   db=normalizeDb(fallback);setSync('Đang dùng bộ nhớ Safari dự phòng · '+(e?.message||''));
-   lastSavedSnapshot=cloneDb(db);activityTrackingReady=true;setDefaults();toggleCoopChickFields();render();
-   showSaveToast('Đã mở dữ liệu dự phòng Safari','warn');
-  }catch(e2){
-   setSync('Không mở được kho dữ liệu. Dữ liệu chưa bị xóa; hãy sao lưu trước khi thử lại.');
-   showSaveToast('Không mở được dữ liệu. Không xóa Safari hoặc dữ liệu trang web.','error');console.error(e,e2);
-  }
- }
+   const parsed=JSON.parse(r.result);
+   const next=parsed&&parsed.data?parsed.data:parsed;
+   if(!next||!Array.isArray(next.coops)||!next.coops.length)return alert('Tệp JSON không đúng định dạng dữ liệu trại chim.');
+   if(!confirm('Khôi phục dữ liệu từ tệp này? Dữ liệu hiện tại trên App sẽ được thay bằng bản sao lưu đã chọn.'))return;
+   db=normalizeDb(next);
+   save();
+   alert('Đã khôi phục dữ liệu thành công.');
+  }catch(err){alert('Tệp sao lưu không hợp lệ: '+(err?.message||err))}
+ };
+ r.readAsText(file);
 }
-bootOffline();
-</script></body></html>
+function parseExcelXmlCells(row){
+ const cells=[...row.querySelectorAll('Cell')],out=[];let col=0;
+ for(const cell of cells){
+  const idx=Number(cell.getAttribute('ss:Index')||cell.getAttributeNS('urn:schemas-microsoft-com:office:spreadsheet','Index')||0);
+  if(idx>0)col=idx-1;
+  out[col]=cell.querySelector('Data')?.textContent??'';
+  col++;
+ }
+ return out;
+}
+function parseExcelTableRows(table){
+ const rows=[...table.querySelectorAll('Row')];
+ if(rows.length<2)return [];
+ const headers=parseExcelXmlCells(rows[0]).map(x=>String(x||'').trim());
+ return rows.slice(1).map(row=>{
+  const vals=parseExcelXmlCells(row),obj={};
+  headers.forEach((h,i)=>{if(h)obj[h]=vals[i]??''});
+  return obj;
+ });
+}
+function handleExcelRestore(file){
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const doc=new DOMParser().parseFromString(reader.result,'application/xml');
+   if(doc.querySelector('parsererror'))return alert('Tệp Excel không đúng định dạng XML của sổ Excel xuất từ hệ thống.');
+   const sheets=new Map([...doc.querySelectorAll('Worksheet')].map(ws=>[ws.getAttribute('ss:Name')||ws.getAttributeNS('urn:schemas-microsoft-com:office:spreadsheet','Name')||'',ws.querySelector('Table')]));
+   if(!sheets.size)return alert('Không tìm thấy trang dữ liệu trong tệp Excel.');
+   if(!confirm('Khôi phục dữ liệu từ tệp Excel này? Dữ liệu hiện tại trên App sẽ được thay bằng dữ liệu trong tệp Excel đã chọn.'))return;
+   const next=blank();
+   const rowsOf=name=>sheets.get(name)?parseExcelTableRows(sheets.get(name)):[];
+   const coopMap=new Map(next.coops.map(c=>[c.id,c]));
+   rowsOf('Coops_1800').forEach(r=>{
+    const idv=formatCoopId(r.Ma_o);const c=coopMap.get(idv);if(!c)return;
+    c.status=r.Trang_thai||'Chờ đẻ';
+    c.chickCount=Number(r.So_con_dang_nuoi)||0;
+    c.chickAge=r.Giai_doan_nuoi||'';
+    c.chickAgeManual=Boolean(c.chickAge);
+    c.parents=r.Tinh_trang_bo_me||'Bình thường';
+    c.quickNotes=String(r.Ghi_chu_chon_nhanh||'').split('|').map(x=>x.trim()).filter(Boolean);
+    if(r.Tinh_trang_su_dung||r.Bat_dau_theo_doi||r.Thong_tin_bo_me||r.Ghi_chu_nen){
+     c.baseInfo={initialized:true,useStatus:r.Tinh_trang_su_dung||'Đang sử dụng',startDate:r.Bat_dau_theo_doi||'',parentInfo:r.Thong_tin_bo_me||'',note:r.Ghi_chu_nen||''};
+    }
+   });
+   next.eggs=rowsOf('Theo_doi_trung').filter(r=>r.Ma_o||r.Ngay_qua_1||r.Ngay_qua_2).map(r=>({id:r.ID||id(),slot:formatCoopId(r.Ma_o)||String(r.Ma_o||'').trim(),date1:r.Ngay_qua_1||'',count1:Number(r.SL_qua_1)||0,date2:r.Ngay_qua_2||'',count2:Number(r.SL_qua_2)||0,note:r.Ghi_chu||''}));
+   next.incubations=rowsOf('Theo_doi_to_ap').filter(r=>r.Ngay||r.Danh_sach_o).map(r=>{const slots=parseList(r.Danh_sach_o||'').map(x=>x.padStart(3,'0'));return {id:r.ID||id(),date:r.Ngay||'',slots,count:Number(r.So_to_ap)||slots.length,note:r.Ghi_chu||''};});
+   next.pairings=rowsOf('Ghep_con').filter(r=>r.Ngay_ghep||r.Ma_o).map(r=>{const slots=parseList(r.Ma_o||'').map(x=>x.padStart(3,'0'));const k3=String(r.Kiem_tra_ngay_3||'');const k5=String(r.Kiem_tra_ngay_5||'');return {id:r.ID||id(),date:r.Ngay_ghep||'',nests:Number(r.So_to)||slots.length,birds:Number(r.So_chim)||0,slots,checkDay3Done:k3&&k3!=='Chua',checkDay3Date:/^\d{4}-\d{2}-\d{2}$/.test(k3)?k3:'',checkDay5Done:k5&&k5!=='Chua',checkDay5Date:/^\d{4}-\d{2}-\d{2}$/.test(k5)?k5:'',note:r.Ghi_chu||''};});
+   next.chicks=rowsOf('Chim_con').filter(r=>r.Ngay||r.ID_dot_ghep).map(r=>({id:r.ID||id(),date:r.Ngay||'',pairId:r.ID_dot_ghep||'',alive:Number(r.Song_on_dinh)||0,dead:Number(r.Chet)||0,reason:r.Ly_do||'',note:r.Ghi_chu||''}));
+   next.transfers=rowsOf('Chuyen_to').filter(r=>r.Ngay||r.To_di||r.To_den).map(r=>({id:r.ID||id(),date:r.Ngay||'',from:formatCoopId(r.To_di)||String(r.To_di||'').trim(),to:formatCoopId(r.To_den)||String(r.To_den||'').trim(),birds:Number(r.So_chim)||0,note:r.Ghi_chu||''}));
+   next.sales=rowsOf('Chim_ban').filter(r=>r.Ngay||r.So_luong).map(r=>({id:r.ID||id(),date:r.Ngay||'',pairId:r.ID_dot_ghep||'',slot:formatCoopId(r.Ma_o)||'',grade:String(r.Phan_loai||'1'),qty:Number(r.So_luong)||0,price:Number(r.Don_gia)||0,amount:Number(r.Thanh_tien)||0,note:r.Ghi_chu||''}));
+   next.manureSales=rowsOf('Doanh_thu_phan').filter(r=>r.Ngay||r.So_tien).map(r=>({id:r.ID||id(),date:r.Ngay||'',amount:Number(r.So_tien)||0}));
+   next.expenses=rowsOf('Chi_phi').filter(r=>r.Ngay||r.Ten_khoan_chi).map(r=>({id:r.ID||id(),date:r.Ngay||'',category:r.Nhom||'Chi phí khác',name:r.Ten_khoan_chi||'',qty:Number(r.So_luong)||0,unit:r.Don_vi||'lần',price:Number(r.Don_gia)||0,amount:Number(r.Thanh_tien)||0,slot:formatCoopId(r.Ma_o)||'',vendor:r.Nha_cung_cap||'',note:r.Ghi_chu||''}));
+   const typeMap={'Bố mẹ dẫm chim con':'trample','Đi ỉa ướt':'wet','Bố mẹ bị nghẹo cổ':'parentNeck','Bố mẹ mổ lông chim con':'feather','Chim con nghẹo cổ':'neck','Chim con yếu / chậm lớn':'weak','Bố mẹ bỏ bón / không đút':'feeding'};
+   const statusMap={'Đã khắc phục':'done','Đang theo dõi':'monitor','Chưa xử lý':'open'};
+   rowsOf('Canh_bao_va_su_co').forEach(r=>{
+    if(r.Loai==='Su_co')next.incidents.push({id:r.ID||id(),date:r.Ngay||'',slot:formatCoopId(r.Ma_o)||String(r.Ma_o||'').trim(),type:r.Noi_dung||'other',count:Number(r.Trang_thai)||0,action:'',note:r.Ghi_chu||''});
+    else if(r.Ma_o||r.Noi_dung)next.issues.push({id:r.ID||id(),date:r.Ngay||'',slot:formatCoopId(r.Ma_o)||String(r.Ma_o||'').trim(),type:typeMap[r.Noi_dung]||'other',status:statusMap[r.Trang_thai]||'open',action:'',note:r.Ghi_chu||''});
+   });
+   db=normalizeDb(next);
+   save();
+   alert('Đã khôi phục dữ liệu từ tệp Excel thành công.');
+  }catch(err){alert('Không đọc được tệp Excel: '+(err?.message||err));}
+ };
+ reader.readAsText(file);
+}
+$('backupBtn').onclick=runJsonBackup;
+$('excelBtn').onclick=exportExcelWorkbook;
+$('settingsBackupBtn').onclick=runJsonBackup;
+$('settingsExcelBtn').onclick=exportExcelWorkbook;
+$('restoreFile').onchange=e=>{handleJsonRestore(e.target.files[0]);e.target.value='';};
+$('settingsRestoreFile').onchange=e=>{handleJsonRestore(e.target.files[0]);e.target.value='';};
+$('settingsExcelRestoreFile').onchange=e=>{handleExcelRestore(e.target.files[0]);e.target.value='';};
+$('clearBtn').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu đã nhập?')){db=blank();save()}};
+function download(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click()}
+function setLoggedIn(user){
+ currentUser=user;
+ $('mainApp').style.display='block';
+}
+async function startApp(){
+ setDefaults();
+ try{
+  const saved=JSON.parse(localStorage.getItem(localKey)||'null');
+  if(saved)db=normalizeDb(saved);
+ }catch(e){}
+ lastSavedSnapshot=cloneDb(db);
+ activityTrackingReady=true;
+ reconcileSupplementCare();
+ persistLocal(false);
+ setLoggedIn({email:'offline@iphone'});
+ setSync('Đang lưu trên iPhone · Offline');
+ updateCoopOperationalFields();
+ render();
+}
+startApp();
+</script>
+</body>
+</html>
