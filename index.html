@@ -463,8 +463,35 @@ function dateRangeForDeathStats(mode,anchor){
  if(mode==='week'){const day=(d.getDay()+6)%7;const a=new Date(d);a.setDate(d.getDate()-day);const b=new Date(a);b.setDate(a.getDate()+6);return {start:iso(a),end:iso(b)};}
  return {start:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`,end:iso(new Date(d.getFullYear(),d.getMonth()+1,0))};
 }
+function pairingCohortDeathRows(){
+ const groups=new Map();
+ (db.pairings||[]).forEach(p=>{
+  const date=pairStatsDateValue(p.date);if(!date)return;
+  const row=groups.get(date)||{date,birds:0,dead:0,alive:0,pairings:[],nests:0};
+  const birds=Math.max(0,Number(p.birds)||0);let dead=0;const checks=[];
+  [3,5].forEach(day=>{const rec=p['checkDay'+day];if(!rec||typeof rec!=='object'||!p['checkDay'+day+'Done'])return;
+   const trample=Number(rec.trampleCount)||0,navel=Number(rec.openNavelDeath)||0,weak=Number(rec.weakDeath)||0,total=trample+navel+weak;
+   dead+=total;checks.push({day,date:String(rec.date||p['checkDay'+day+'Date']||p.date||'').slice(0,10),trample,navel,weak,total,action:rec.trampleAction||'none',note:rec.note||''});
+  });
+  row.birds+=birds;row.dead+=dead;row.alive+=Math.max(0,birds-dead);row.nests+=Math.max(0,Number(p.nests)||0);
+  row.pairings.push({id:p.id,date,birds,nests:Number(p.nests)||0,dead,alive:Math.max(0,birds-dead),slots:(p.slots||[]).map(x=>String(x).replace(/\D/g,'').padStart(3,'0')),checks});groups.set(date,row);
+ });
+ return [...groups.values()].sort((a,b)=>b.date.localeCompare(a.date));
+}
+function renderPairingCohortDateDetail(date){
+ const panel=$('deathStatsDetail');if(!panel)return;const group=pairingCohortDeathRows().find(x=>x.date===date);if(!group)return;
+ panel.style.display='block';panel.dataset.mode='pairing';panel.dataset.cohortDate=date;
+ panel.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><div><h3>Chi tiết lứa ghép ngày ${esc(date)}</h3><p class="hint">Ghép ${fmt(group.birds)} con · Chết ${fmt(group.dead)} con · Còn sống ${fmt(group.alive)} con</p></div><button type="button" class="secondary miniAction" onclick="renderPairingCohortDeathDetail()">Quay lại danh sách ngày ghép</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Lượt ghép / mã ô</th><th>Số con ghép</th><th>Ngày kiểm tra</th><th>Số kiểm tra</th><th>Chết dẫm</th><th>Hở rốn</th><th>Yếu chết</th><th>Tổng chết</th><th>Còn sống</th><th>Ghi chú</th></tr></thead><tbody>${group.pairings.map(p=>{const checks=p.checks.length?p.checks:[null];return checks.map(c=>`<tr><td>${esc(p.slots.join(', ')||'Không ghi mã ô')}</td><td>${fmt(p.birds)}</td><td>${c?esc(c.date||'Chưa có ngày'):'Chưa kiểm tra'}</td><td>${c?'Ngày '+c.day:'—'}</td><td>${fmt(c?.trample||0)}</td><td>${fmt(c?.navel||0)}</td><td>${fmt(c?.weak||0)}</td><td><b>${fmt(c?.total||0)}</b></td><td>${fmt(Math.max(0,p.birds-p.checks.filter(x=>!c||x.day<=c.day).reduce((n,x)=>n+x.total,0)))}</td><td>${esc([c?.action==='transfer'?'Đã chuyển ổ':c?.action==='waiting'?'Chuyển về Chờ đẻ':'',c?.note||''].filter(Boolean).join(' · ')||'—')}</td></tr>`).join('')}).join('')}</tbody></table></div>
+ <p class="hint">Số còn sống được tính từ số chim ghép trừ tổng chim chết đã lưu ở các lần kiểm tra ngày 3 và ngày 5. Nếu sửa lần kiểm tra, thống kê sẽ tự tính lại từ dữ liệu đã lưu.</p>`;
+}
+function renderPairingCohortDeathDetail(){
+ const panel=$('deathStatsDetail');if(!panel)return;panel.style.display='block';panel.dataset.mode='pairing';delete panel.dataset.cohortDate;
+ const rows=pairingCohortDeathRows();
+ panel.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Thống kê chim chết theo ngày ghép</h3><button type="button" class="secondary miniAction" onclick="$('deathStatsDetail').style.display='none'">Đóng</button></div><p class="hint">Ngày ở bảng này là ngày ghép thực tế, không phải ngày kiểm tra. Bấm vào một ngày để xem từng lượt ghép và các lần kiểm tra ngày 3, ngày 5.</p><div class="tablewrap"><table><thead><tr><th>Ngày ghép</th><th>Số tổ ghép</th><th>Số chim ghép</th><th>Chim chết qua kiểm tra</th><th>Còn sống</th><th>Chi tiết</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.date)}</b></td><td>${fmt(x.nests)}</td><td>${fmt(x.birds)}</td><td><b>${fmt(x.dead)}</b></td><td>${fmt(x.alive)}</td><td><button type="button" class="secondary miniAction" onclick="renderPairingCohortDateDetail('${x.date}')">Xem chi tiết</button></td></tr>`).join('')||'<tr><td colspan="6">Chưa có dữ liệu ghép chim.</td></tr>'}</tbody></table></div>`;
+}
 function renderDeathStatsDetail(mode){
- const panel=$('deathStatsDetail');if(!panel)return;const anchor=$('deathStatsDate')?.value||today(),range=dateRangeForDeathStats(mode,anchor),rows=deathStatsRows().filter(x=>x.date>=range.start&&x.date<=range.end).sort((a,b)=>String(b.date).localeCompare(String(a.date))||numericSort(a.slot,b.slot));
+ const panel=$('deathStatsDetail');if(!panel)return;if(mode==='pairing'){renderPairingCohortDeathDetail();return;}const anchor=$('deathStatsDate')?.value||today(),range=dateRangeForDeathStats(mode,anchor),rows=deathStatsRows().filter(x=>x.date>=range.start&&x.date<=range.end).sort((a,b)=>String(b.date).localeCompare(String(a.date))||numericSort(a.slot,b.slot));
  panel.style.display='block';panel.dataset.mode=mode;panel.innerHTML=`<div class="row" style="justify-content:space-between"><h3>Chi tiết chim chết · ${range.start}${range.end!==range.start?' đến '+range.end:''}</h3><button type="button" class="secondary miniAction" onclick="$('deathStatsDetail').style.display='none'">Đóng</button></div>
  <form id="overviewDeathQuickForm" class="card" onsubmit="saveOverviewDeathQuick(event)"><div class="fields"><div><label>Ngày ghi nhận</label><input id="ovDeathDate" type="date" value="${anchor}" required></div><div><label>Dãy mã ô (có thể để trống)</label><input id="ovDeathSlots" inputmode="numeric" placeholder="001-010 hoặc để trống"></div><div><label>Số chim chết mỗi ô / tổng số nếu không có mã ô</label><input id="ovDeathCount" type="number" min="1" step="1" value="1" required></div><div><label>Nguyên nhân</label><input id="ovDeathReason" value="Chim chết ghi nhận tại Tổng quan"></div><div><label>Ghi chú</label><input id="ovDeathNote" placeholder="Không bắt buộc"></div></div><div class="actions"><button type="submit">Thêm số liệu chim chết</button></div><p class="hint">Nhập 001-010 sẽ tạo một dòng cho từng ô, với số lượng chết đã nhập ở mỗi ô. Để trống mã ô nếu chỉ nhập tổng số chim chết toàn trại.</p></form>
  <div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Mã ô / tổ</th><th>Số lượng</th><th>Nguyên nhân</th><th>Ghi chú</th><th>Nguồn</th><th>Thao tác</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.slot)}</td><td>${fmt(x.count)}</td><td>${esc(x.reason)}</td><td>${esc(x.note)}</td><td>${esc(x.source)}</td><td>${x.source==='Nhập tại Tổng quan'?`<button type="button" class="secondary miniAction" onclick="editOverviewDeathEntry('${x.id}','${mode}')">Sửa</button> <button type="button" class="danger miniAction" onclick="deleteOverviewDeathEntry('${x.id}','${mode}')">Xóa</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="7">Không có bản ghi chim chết trong khoảng thời gian này.</td></tr>'}</tbody></table></div>`;
@@ -474,8 +501,9 @@ function editOverviewDeathEntry(recordId,mode){const x=(db.overviewDeathEntries|
 function deleteOverviewDeathEntry(recordId,mode){if(!confirm('Xóa dòng ghi nhận chim chết này?'))return;db.overviewDeathEntries=(db.overviewDeathEntries||[]).filter(x=>x.id!==recordId);save();renderDeathStats();renderDeathStatsDetail(mode);}
 function renderDeathStats(){
  const host=$('deathStatsKpis');if(!host)return;const anchor=$('deathStatsDate')?.value||today(),all=deathStatsRows();
- host.innerHTML=[['day','Theo ngày'],['week','Theo tuần'],['month','Theo tháng']].map(([mode,label])=>{const r=dateRangeForDeathStats(mode,anchor),rows=all.filter(x=>x.date>=r.start&&x.date<=r.end),total=rows.reduce((n,x)=>n+x.count,0),period=r.start===r.end?r.start:r.start+' – '+r.end;return `<button type="button" class="card kpi tap" onclick="renderDeathStatsDetail('${mode}')"><label>${label}</label><b>${fmt(total)}</b><small>${period} · ${rows.length} lần ghi nhận · Bấm xem chi tiết</small></button>`}).join('');
- const panel=$('deathStatsDetail');if(panel?.style.display!=='none'&&panel?.dataset.mode)renderDeathStatsDetail(panel.dataset.mode);
+ const cohort=pairingCohortDeathRows(),cohortDead=cohort.reduce((n,x)=>n+x.dead,0);
+ host.innerHTML=[['day','Theo ngày'],['week','Theo tuần'],['month','Theo tháng']].map(([mode,label])=>{const r=dateRangeForDeathStats(mode,anchor),rows=all.filter(x=>x.date>=r.start&&x.date<=r.end),total=rows.reduce((n,x)=>n+x.count,0),period=r.start===r.end?r.start:r.start+' – '+r.end;return `<button type="button" class="card kpi tap" onclick="renderDeathStatsDetail('${mode}')"><label>${label}</label><b>${fmt(total)}</b><small>${period} · ${rows.length} lần ghi nhận · Bấm xem chi tiết</small></button>`}).join('')+`<button type="button" class="card kpi tap" onclick="renderDeathStatsDetail('pairing')"><label>Theo ngày ghép chim</label><b>${fmt(cohortDead)}</b><small>${cohort.length} ngày ghép · Bấm xem từng lứa ghép, số chết và số còn sống</small></button>`;
+ const panel=$('deathStatsDetail');if(panel?.style.display!=='none'&&panel?.dataset.mode){if(panel.dataset.mode==='pairing'&&panel.dataset.cohortDate)renderPairingCohortDateDetail(panel.dataset.cohortDate);else renderDeathStatsDetail(panel.dataset.mode);}
 }
 function renderCoopRecentHistory(){
  const body=$('coopRecentHistoryRows');if(!body)return;
