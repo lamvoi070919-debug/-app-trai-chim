@@ -381,7 +381,7 @@ function coopQuickInfo(c){
  if(ageDays>=1&&ageDays<=5)derivedStage='1–5 ngày';else if(ageDays<=10&&ageDays>=6)derivedStage='6–10 ngày';else if(ageDays<=15&&ageDays>=11)derivedStage='11–15 ngày';else if(ageDays<=20&&ageDays>=16)derivedStage='16–20 ngày';else if(ageDays<=25&&ageDays>=21)derivedStage='21–25 ngày';else if(ageDays<=30&&ageDays>=26)derivedStage='25–30 ngày (xuất bán)';else if(ageDays>30)derivedStage='Trên 30 ngày';
  const flags=new Set(Array.isArray(c?.quickNotes)?c.quickNotes:[]);if(c?.parents==='Bố mẹ bị nghẹo cổ')flags.add('Bố mẹ bị nghẹo cổ');
  (db.issues||[]).filter(x=>String(x.slot||'').padStart(3,'0')===slot&&x.status!=='done').forEach(x=>{if(x.type==='wet')flags.add('Tổ đi ỉa – cần theo dõi');if(x.type==='parentNeck')flags.add('Bố mẹ bị nghẹo cổ')});
- const manualStage=c?.chickAgeManual===true||(!!c?.chickAge&&c?.chickAgeManual!==false);const savedCount=Number(c?.chickCount)||0;const count=pairCount>0?pairCount:(savedCount>0?savedCount:(['Ấp và nuôi con','Đang nuôi con'].includes(c?.status)?3:0));return {slot,stage:manualStage?c.chickAge:(derivedStage||c?.chickAge||''),derivedStage,count,flags:[...flags],pair};
+ const manualStage=c?.chickAgeManual===true||(!!c?.chickAge&&c?.chickAgeManual!==false);const savedCount=Number(c?.chickCount)||0;const hasSavedPairCheck=!!(pair&&(pair.checkDay3Done||pair.checkDay5Done));const count=hasSavedPairCheck?savedCount:(pairCount>0?pairCount:(savedCount>0?savedCount:(['Ấp và nuôi con','Đang nuôi con'].includes(c?.status)?3:0)));return {slot,stage:manualStage?c.chickAge:(derivedStage||c?.chickAge||''),derivedStage,count,flags:[...flags],pair};
 }
 function linkedCoopInfoHtml(c){
  const q=coopQuickInfo(c),r=relatedCoopRecords(c.id),sources=Object.entries(r).filter(([,v])=>v).map(([k])=>({incubation:'Tổ ấp',eggs:'Trứng',pairing:'Ghép con',issue:'Cảnh báo',incident:'Sự cố nuôi con',raising:'Ưu tiên nuôi con',transfer:'Chuyển tổ',sale:'Bán chim'}[k]));
@@ -853,12 +853,15 @@ function savePairCheck(pairId,day){
   const checks=[p.checkDay3,p.checkDay5].filter(x=>x&&typeof x==='object');
   const totalDead=checks.reduce((n,x)=>n+(Number(x.trampleCount)||0)+(Number(x.openNavelDeath)||0)+(Number(x.weakDeath)||0),0);
   const forcedWaiting=checks.some(x=>x.trampleAction==='waiting'&&(Number(x.trampleCount)||0)>0);
+  const remaining=Math.max(0,base-totalDead);
   if(forcedWaiting||base>0&&totalDead>=base){
-   syncCoopWorkflowStatus(slot,'Chờ đẻ',{preserveActive:false,clearChicks:true});
+   // Chuyển bố mẹ về Chờ đẻ không được làm mất số chim con còn sống;
+   // số con trên ô vẫn phải phản ánh số thực tế sau khi trừ chim chết.
+   syncCoopWorkflowStatus(slot,'Chờ đẻ',{preserveActive:false,chickCount:remaining});
   }else if(base>0){
    // Mỗi lần kiểm tra phải đồng bộ lại trạng thái và số chim sống về Quản lý ô,
    // kể cả trường hợp không phát sinh chim chết.
-   syncCoopWorkflowStatus(slot,'Đang nuôi con',{preserveActive:false,chickCount:Math.max(0,base-totalDead)});
+   syncCoopWorkflowStatus(slot,'Đang nuôi con',{preserveActive:false,chickCount:remaining});
   }else if(c.status==='Ấp và nuôi con'){
    // Có lượt ghép nhưng dữ liệu số lượng cũ không đầy đủ: vẫn phản ánh giai đoạn nuôi.
    syncCoopWorkflowStatus(slot,'Đang nuôi con',{preserveActive:false});
