@@ -848,16 +848,22 @@ function savePairCheck(pairId,day){
  const rec={...old,date,trampleCount,trampleAction:mode,openNavelDeath,weakDeath,abandonFeed:!!get('abandon')?.checked,featherPeck:!!get('feather')?.checked,note:get('note')?.value.trim()||'',updatedAt:new Date().toISOString()};
  p['checkDay'+day]=rec;p['checkDay'+day+'Done']=true;p['checkDay'+day+'Date']=date;
  (p.slots||[]).forEach(slot=>{
-  const key=String(slot).padStart(3,'0'),c=db.coops.find(z=>z.id===key);if(!c)return;
+  const key=String(slot).replace(/\D/g,'').padStart(3,'0');
+  const c=(db.coops||[]).find(z=>String(z.id).replace(/\D/g,'').padStart(3,'0')===key);
+  if(!c)return;
   const base=Math.max(0,Number(pairingSlotCounts(p)[key])||0);
   const checks=[p.checkDay3,p.checkDay5].filter(x=>x&&typeof x==='object');
   const totalDead=checks.reduce((n,x)=>n+(Number(x.trampleCount)||0)+(Number(x.openNavelDeath)||0)+(Number(x.weakDeath)||0),0);
   const forcedWaiting=checks.some(x=>['transfer','waiting'].includes(x.trampleAction));
   const remaining=Math.max(0,base-totalDead);
   if(forcedWaiting||base>0&&totalDead>=base){
-   // Chuyển bố mẹ về Chờ đẻ không được làm mất số chim con còn sống;
-   // số con trên ô vẫn phải phản ánh số thực tế sau khi trừ chim chết.
-   syncCoopWorkflowStatus(slot,'Chờ đẻ',{preserveActive:false,chickCount:0,clearChicks:true});
+   // Đã chuyển chim sang tổ khác hoặc chuyển về Chờ đẻ: ô nguồn không còn chim con.
+   // Ghi trực tiếp trên đúng bản ghi ô để không phụ thuộc kiểu mã ô string/number.
+   c.status='Chờ đẻ';
+   c.statusManual=false;
+   c.chickCount=0;
+   c.chickAge='';
+   c.workflowUpdatedAt=new Date().toISOString();
   }else if(base>0){
    // Mỗi lần kiểm tra phải đồng bộ lại trạng thái và số chim sống về Quản lý ô,
    // kể cả trường hợp không phát sinh chim chết.
