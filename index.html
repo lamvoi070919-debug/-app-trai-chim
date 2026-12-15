@@ -415,8 +415,11 @@ function deathStatsRows(){
  (db.chickDeaths||[]).forEach(x=>rows.push({date:x.date||'',slot:x.slot||'—',count:Number(x.count)||0,reason:x.reason||'Chim con chết',note:x.note||'',source:'Ghi nhận tại hiện trạng'}));
  (db.hatchDeaths||[]).forEach(x=>rows.push({date:x.date||'',slot:x.slot||'—',count:Number(x.count)||0,reason:x.reason||'Chim nở nhưng chết',note:x.note||'',source:'Chim nở nhưng chết'}));
  (db.pairings||[]).forEach(p=>{
-  [3,5].forEach(day=>{const c=p['checkDay'+day];if(!c||typeof c!=='object'||!(Number(c.trampleCount)>0))return;
-   rows.push({date:c.date||p['checkDay'+day+'Date']||p.date||'',slot:(p.slots||[]).join(', ')||'—',count:Number(c.trampleCount)||0,reason:'Bố mẹ dẫm chết chim con (kiểm tra sau ghép)',note:['Kiểm tra ngày '+day,c.trampleAction==='transfer'?'Chuyển ổ':c.trampleAction==='waiting'?'Chuyển về Chờ đẻ':'Không chuyển',c.abandonFeed?'Bố mẹ bỏ bón – chuyển ổ':'',c.featherPeck?'Bố mẹ mổ lông':''].filter(Boolean).join(' · '),source:'Kiểm tra sau ghép'});
+  [3,5].forEach(day=>{const c=p['checkDay'+day];if(!c||typeof c!=='object')return;
+   const trample=Number(c.trampleCount)||0,navel=Number(c.openNavelDeath)||0,weak=Number(c.weakDeath)||0,total=trample+navel+weak;
+   if(!total&&!c.abandonFeed&&!c.featherPeck)return;
+   const reasons=[];if(trample)reasons.push('Bố mẹ dẫm chết '+trample+' con');if(navel)reasons.push('Chim chết do hở rốn '+navel+' con');if(weak)reasons.push('Chim yếu chết '+weak+' con');
+   rows.push({date:c.date||p['checkDay'+day+'Date']||p.date||'',slot:(p.slots||[]).join(', ')||'—',count:total,reason:reasons.join('; ')||'Sự cố nuôi con sau ghép',note:['Kiểm tra ngày '+day,c.trampleAction==='transfer'?'Chuyển ổ':c.trampleAction==='waiting'?'Chuyển về Chờ đẻ':'',c.abandonFeed?'Bố mẹ bỏ bón / không nuôi':'',c.featherPeck?'Bố mẹ mổ lông':'',c.note||''].filter(Boolean).join(' · '),source:'Kiểm tra sau ghép'});
   });
  });
  (db.turnoverDeaths||[]).forEach(x=>rows.push({id:x.id,date:x.date||'',slot:'Không xác định tổ',count:Number(x.count)||0,reason:x.reason||'Chết khi đi đảo tổ',note:[x.ageGroup?'Nhóm tuổi: '+x.ageGroup:'',x.note||''].filter(Boolean).join(' · '),source:'Nhập tay · Chim chết khi đảo tổ'}));
@@ -823,24 +826,31 @@ function renderPairCheckCell(pair,day,readonly){
  const safeId=String(pair.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
  return `<div class="pairCheckBox">
   <small class="muted">${pair[key+'Done']?'Đã kiểm tra '+esc(pair[key+'Date']||rec.date||''):'Chưa kiểm tra'}</small>
-  <label>Dẫm chết con</label><select id="pc_${idv}_${day}_trample"><option value="0">Không</option><option value="1" ${Number(rec.trampleCount)===1?'selected':''}>1 con</option><option value="2" ${Number(rec.trampleCount)===2?'selected':''}>2 con</option><option value="3" ${Number(rec.trampleCount)===3?'selected':''}>3 con</option></select>
+  <label>Ngày kiểm tra thực tế</label><input type="date" id="pc_${idv}_${day}_date" value="${esc(rec.date||today())}">
+  <label>Bố mẹ dẫm chết con</label><select id="pc_${idv}_${day}_trample"><option value="0">Không</option>${[1,2,3,4].map(n=>`<option value="${n}" ${Number(rec.trampleCount)===n?'selected':''}>${n} con</option>`).join('')}</select>
   <label>Xử lý khi dẫm</label><select id="pc_${idv}_${day}_mode"><option value="none">Không chuyển</option><option value="transfer" ${rec.trampleAction==='transfer'?'selected':''}>Chuyển ổ</option><option value="waiting" ${rec.trampleAction==='waiting'?'selected':''}>Chuyển về Chờ đẻ</option></select>
-  <label><input type="checkbox" id="pc_${idv}_${day}_abandon" ${rec.abandonFeed?'checked':''} style="width:auto"> Bố mẹ bỏ bón – chuyển ổ</label>
+  <label>Chim chết do hở rốn</label><input type="number" min="0" max="4" step="1" id="pc_${idv}_${day}_navel" value="${Number(rec.openNavelDeath)||0}">
+  <label>Chim yếu chết</label><input type="number" min="0" max="4" step="1" id="pc_${idv}_${day}_weak" value="${Number(rec.weakDeath)||0}">
+  <label><input type="checkbox" id="pc_${idv}_${day}_abandon" ${rec.abandonFeed?'checked':''} style="width:auto"> Bố mẹ bỏ bón / không nuôi con</label>
   <label><input type="checkbox" id="pc_${idv}_${day}_feather" ${rec.featherPeck?'checked':''} style="width:auto"> Bố mẹ mổ lông</label>
-  <button type="button" class="secondary miniAction" onclick="savePairCheck('${safeId}',${day})">${pair[key+'Done']?'Lưu cập nhật':'Lưu kiểm tra'}</button>
+  <label>Ghi chú lần kiểm tra</label><input id="pc_${idv}_${day}_note" value="${esc(rec.note||'')}" placeholder="Ghi thêm tình trạng / xử lý">
+  <button type="button" class="secondary miniAction" onclick="savePairCheck('${safeId}',${day})">${pair[key+'Done']?'Lưu cập nhật kiểm tra':'Lưu kiểm tra'}</button>
  </div>`;
 }
 function savePairCheck(pairId,day){
  const p=(db.pairings||[]).find(x=>x.id===pairId);if(!p||p._source==='thao')return;
  const idv=String(pairId).replace(/[^a-zA-Z0-9_-]/g,'');
  const get=s=>document.getElementById('pc_'+idv+'_'+day+'_'+s);
- const trampleCount=Number(get('trample')?.value)||0,mode=get('mode')?.value||'none';
- const rec={date:today(),trampleCount,trampleAction:mode,abandonFeed:!!get('abandon')?.checked,featherPeck:!!get('feather')?.checked};
- p['checkDay'+day]=rec;p['checkDay'+day+'Done']=true;p['checkDay'+day+'Date']=rec.date;
+ const trampleCount=Number(get('trample')?.value)||0,openNavelDeath=Number(get('navel')?.value)||0,weakDeath=Number(get('weak')?.value)||0,mode=get('mode')?.value||'none';
+ if(![trampleCount,openNavelDeath,weakDeath].every(n=>Number.isInteger(n)&&n>=0&&n<=4)){alert('Số chim chết phải là số nguyên từ 0 đến 4.');return;}
+ const date=get('date')?.value||today();
+ const old=p['checkDay'+day]&&typeof p['checkDay'+day]==='object'?p['checkDay'+day]:{};
+ const rec={...old,date,trampleCount,trampleAction:mode,openNavelDeath,weakDeath,abandonFeed:!!get('abandon')?.checked,featherPeck:!!get('feather')?.checked,note:get('note')?.value.trim()||'',updatedAt:new Date().toISOString()};
+ p['checkDay'+day]=rec;p['checkDay'+day+'Done']=true;p['checkDay'+day+'Date']=date;
  if(mode==='waiting'&&trampleCount>0){
   (p.slots||[]).forEach(slot=>{const c=db.coops.find(z=>z.id===String(slot).padStart(3,'0'));if(c){c.status='Chờ đẻ';c.statusManual=false;c.chickCount=0;}});
  }
- save();renderPairHistory();renderDeathStats();
+ save();renderPairHistory();renderDeathStats();renderPairingStats();
 }
 function supplementList(){db.supplementCare=Array.isArray(db.supplementCare)?db.supplementCare:[];return db.supplementCare;}
 function supplementCaseForSlot(slot){return supplementList().find(x=>String(x.slot).padStart(3,'0')===String(slot).padStart(3,'0')&&!['closed','deleted'].includes(x.status))||null;}
