@@ -90,7 +90,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 <main>
 <section class="page active" id="overview">
 <h1>Tổng quan trại chim</h1><p class="sub">Theo dõi nhanh tình trạng 1.800 ô và sản lượng trại.</p>
-<div class="grid" id="kpis"></div><div id="statDetailPanel" class="detailPanel" style="display:none"></div>
+<div class="grid" id="kpis"></div><div class="card" id="coopChickCountStats"><h2>🐣 Thống kê nhanh số con đang nuôi</h2><p class="hint">Đếm các ô đang ở trạng thái “Ấp và nuôi con” hoặc “Đang nuôi con”. Bấm vào số lượng để xem danh sách mã ô tương ứng.</p><div class="grid" id="coopChickCountKpis"></div></div><div id="statDetailPanel" class="detailPanel" style="display:none"></div>
 <div class="card"><div class="row" style="align-items:end;justify-content:space-between"><div><h2>☠️ Thống kê chim chết</h2><p class="hint">Tổng hợp theo ngày, tuần và tháng, gồm cả chim chết ghi nhận khi kiểm tra sau ghép; bấm từng số để xem mã ô, ngày, số lượng và nguyên nhân.</p></div><div><label for="deathStatsDate">Ngày đối chiếu</label><input type="date" id="deathStatsDate"></div></div><div class="grid" id="deathStatsKpis"></div><div id="deathStatsDetail" class="detailPanel" style="display:none"></div></div>
 <div class="card"><div class="row" style="align-items:end"><div><h2>🥚 Thống kê trứng trắng / trứng chết lắc</h2><p class="hint">Tổng hợp theo tháng; bấm từng số để xem chi tiết ngày kiểm tra, mã ô, số lượng và ghi chú.</p></div><div><label for="overviewEggMonth">Tháng đối chiếu</label><input type="month" id="overviewEggMonth"></div></div><div class="grid" id="overviewEggOutcomeKpis"></div><div id="overviewEggOutcomeDetail" class="detailPanel" style="display:none"></div></div>
 <div class="grid two">
@@ -513,6 +513,12 @@ function renderCoopRecentHistory(){
  body.innerHTML=rows.slice(0,30).map(h=>{const stamp=h.at?new Date(h.at).toLocaleString('vi-VN'):(h.date||'');return `<tr><td>${esc(stamp)}</td><td><b>${esc(h.slot)}</b></td><td>${esc(h.status||'')}</td><td>${fmt(h.chickCount||0)}</td><td>${esc([h.note||'',...(h.flags||[])].filter(Boolean).join(' · ')||'—')}</td><td><button type="button" class="secondary miniAction" onclick="editCoop('${String(h.slot).replace(/[^0-9]/g,'')}')">Mở ô</button></td></tr>`}).join('')||'<tr><td colspan="6">Chưa có lịch sử nhập mới. Các lần lưu tiếp theo sẽ xuất hiện ở đây.</td></tr>';
  const count=$('coopRecentHistoryCount');if(count)count.textContent=`Hiển thị ${Math.min(rows.length,30)} lần lưu gần nhất.`;
 }
+function renderCoopChickCountStats(){
+ const host=$('coopChickCountKpis');if(!host)return;
+ const active=(db.coops||[]).filter(c=>['Ấp và nuôi con','Đang nuôi con'].includes(c.status));
+ const counts=[1,2,3].map(n=>({n,total:active.filter(c=>coopQuickInfo(c).count===n).length}));
+ host.innerHTML=counts.map(x=>`<button type="button" class="card kpi tap" onclick="openStatDetail('chicks${x.n}')"><label>Ô đang nuôi ${x.n} con</label><b>${fmt(x.total)}</b><small>Bấm xem danh sách mã ô</small></button>`).join('');
+}
 function render(){
 // Giao diện khởi tạo dữ liệu nền đã được ẩn theo yêu cầu; dữ liệu baseInfo cũ vẫn được giữ nguyên.
 if($('supplementRows'))renderSupplementCare();
@@ -521,6 +527,7 @@ if($('dailyProgressRows'))renderDailyInputProgress();
 if($('deathStatsKpis'))renderDeathStats();
  if($('overviewEggOutcomeKpis'))renderOverviewEggOutcomeStats();
 if($('turnoverDeathRows'))renderTurnoverDeaths();
+renderCoopChickCountStats();
 const counts=Object.fromEntries(['Đang ấp','Ấp và nuôi con','Đang nuôi con','Trống','Chờ đẻ'].map(s=>[s,db.coops.filter(c=>c.status===s).length]));
 $('kpis').innerHTML=[['Tổng số ô',db.coops.length],['Đang ấp',counts['Đang ấp']],['Ấp và nuôi con',counts['Ấp và nuôi con']],['Đang nuôi con',counts['Đang nuôi con']],['Trống',counts['Trống']],['Chờ đẻ',counts['Chờ đẻ']]].map((x,i)=>`<button type="button" class="card kpi tap" onclick="openStatDetail('coop${i}')"><label>${x[0]}</label><b>${fmt(x[1])}</b><small>Bấm xem danh sách mã ô</small></button>`).join('');
 let d=$('incDay')?.value||today(), inc=db.incubations.find(x=>x.date===d), slots=[...(inc?.slots||[])].sort(numericSort);$('incSummary').textContent=inc?`${inc.count} tổ đang ấp ngày ${d}. Bấm ngày trong lịch sử ở mục Theo dõi tổ ấp để xem danh sách.`:`Chưa có dữ liệu tổ ấp cho ngày ${d}.`; $('incDayRows').innerHTML=slots.map(id=>{const c=db.coops.find(x=>x.id===String(id).padStart(3,'0')),qi=coopQuickInfo(c||{id});const incDate=inc?.date||d,incAge=Math.max(0,daysBetween(incDate,today()));return `<tr><td>${esc(id)}</td><td><span class="pill">${esc(c?.status||'Đang ấp')}</span></td><td>Đã ấp ${incAge} ngày${qi.stage?' · '+esc(qi.stage):''}${qi.count?' · '+esc(qi.count)+' con trên ổ':''}${qi.flags.length?' · '+qi.flags.map(esc).join(' · '):''}</td></tr>`}).join('');
@@ -645,10 +652,11 @@ function pairingSlotCounts(p){
 function openStatDetail(kind){
  const el=$('statDetailPanel');if(!el)return;let rows=[],title='Danh sách chi tiết';
  if(kind.startsWith('coop')){let status=['','Đang ấp','Ấp và nuôi con','Đang nuôi con','Trống','Chờ đẻ'][Number(kind.slice(4))];title=status?`Danh sách ô: ${status}`:'Toàn bộ 1.800 ô';rows=db.coops.filter(c=>!status||c.status===status).sort((a,b)=>numericSort(a.id,b.id)).map(c=>{const qi=coopQuickInfo(c);return `<tr><td>${esc(c.id)}</td><td>${esc(c.status)}</td><td>${esc(qi.count?qi.count+' con':'')}${qi.stage?' · '+esc(qi.stage):''}</td><td>${esc(c.parents||'')} ${esc(qi.flags.join(' · '))}</td></tr>`});}
+ if(/^chicks[123]$/.test(kind)){const chickCount=Number(kind.slice(6));title=`Danh sách ô đang nuôi ${chickCount} con`;rows=(db.coops||[]).filter(c=>['Ấp và nuôi con','Đang nuôi con'].includes(c.status)&&coopQuickInfo(c).count===chickCount).sort((a,b)=>numericSort(a.id,b.id)).map(c=>{const qi=coopQuickInfo(c);return `<tr><td><b>${esc(c.id)}</b></td><td>${esc(c.status)}</td><td>${fmt(qi.count)} con${qi.stage?' · '+esc(qi.stage):''}</td><td>${esc(c.parents||'')}</td></tr>`});}
  if(kind==='eggMonth'){title='Lịch sử trứng trong tháng '+monthNow();rows=db.eggs.filter(x=>(x.date1||'').startsWith(monthNow())||(x.date2||'').startsWith(monthNow())).sort((a,b)=>String(b.date1||b.date2).localeCompare(String(a.date1||a.date2))).map(x=>`<tr><td>${esc(x.slot)}</td><td>${x.date1||'—'} (${fmt(x.count1)})</td><td>${x.date2||'—'} (${fmt(x.count2)})</td><td>${esc(x.note||'')}</td></tr>`);}
  if(kind==='pairMonth'){title='Lịch sử ghép con trong tháng '+monthNow();rows=db.pairings.filter(x=>String(x.date||'').startsWith(monthNow())).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc([...(x.slots||[])].sort(numericSort).join(', '))}</td><td>${fmt(x.birds)}</td><td>${esc(x.note||'')}</td></tr>`);}
  if(kind==='chickMonth'){title='Lịch sử chim con trong tháng '+monthNow();rows=db.chicks.filter(x=>String(x.date||'').startsWith(monthNow())).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc(x.slot||'—')}</td><td>${fmt(x.alive)}</td><td>${fmt(x.dead)}</td></tr>`);}
- el.style.display='block';let head=kind==='eggMonth'?'<th>Mã ô</th><th>Quả 1</th><th>Quả 2</th><th>Ghi chú</th>':kind==='pairMonth'?'<th>Ngày</th><th>Mã tổ</th><th>Số con</th><th>Ghi chú</th>':kind==='chickMonth'?'<th>Ngày</th><th>Mã tổ</th><th>Sống</th><th>Chết</th>':'<th>Mã ô</th><th>Trạng thái</th><th>Số con / tuổi</th><th>Bố mẹ</th>';el.innerHTML=`<div class="row"><b>${title}</b><button class="secondary miniAction" onclick="document.getElementById('statDetailPanel').style.display='none'">Đóng</button></div><div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${rows.join('')||'<tr><td colspan="4">Không có dữ liệu</td></tr>'}</tbody></table></div>`;
+ el.style.display='block';let head=/^chicks[123]$/.test(kind)?'<th>Mã ô</th><th>Trạng thái</th><th>Số con / tuổi</th><th>Bố mẹ</th>':kind==='eggMonth'?'<th>Mã ô</th><th>Quả 1</th><th>Quả 2</th><th>Ghi chú</th>':kind==='pairMonth'?'<th>Ngày</th><th>Mã tổ</th><th>Số con</th><th>Ghi chú</th>':kind==='chickMonth'?'<th>Ngày</th><th>Mã tổ</th><th>Sống</th><th>Chết</th>':'<th>Mã ô</th><th>Trạng thái</th><th>Số con / tuổi</th><th>Bố mẹ</th>';el.innerHTML=`<div class="row"><b>${title}</b><button class="secondary miniAction" onclick="document.getElementById('statDetailPanel').style.display='none'">Đóng</button></div><div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${rows.join('')||'<tr><td colspan="4">Không có dữ liệu</td></tr>'}</tbody></table></div>`;
 }
 function filterIncPairInputs(){
  const date=$('incPairFilterDate')?.value||'';
