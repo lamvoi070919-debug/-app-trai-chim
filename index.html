@@ -227,7 +227,7 @@ const numericSort=(a,b)=>{const x=String(a??'').trim(),y=String(b??'').trim();co
 const sortBySlot=(rows,key='slot')=>[...rows].sort((a,b)=>numericSort(a?.[key],b?.[key])||String(a?.date||'').localeCompare(String(b?.date||'')));
 const sortByTransfer=(rows)=>[...rows].sort((a,b)=>numericSort(a?.from,b?.from)||numericSort(a?.to,b?.to)||String(a?.date||'').localeCompare(String(b?.date||'')));
 const $=id=>document.getElementById(id), today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}, fmt=n=>Number(n||0).toLocaleString('vi-VN'), money=n=>fmt(n)+' ₫', monthNow=()=>today().slice(0,7), parseList=s=>{const out=[];for(const token of (s||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean)){const m=token.match(/^(\d{1,4})\s*[-–—]\s*(\d{1,4})$/);if(m){let a=Number(m[1]),b=Number(m[2]);if(a<1||b>1800||b<a)throw new Error('Dãy mã ô không hợp lệ: '+token+' (phải từ 001 đến 1800 và tăng dần).');for(let n=a;n<=b;n++)out.push(String(n).padStart(3,'0'));}else out.push(token);}return [...new Set(out)];};
-const blank=()=>({coops:Array.from({length:1800},(_,i)=>({id:String(i+1).padStart(3,'0'),status:'Chờ đẻ',parents:'Bình thường',baseInfo:null})),dailyInputLog:{},issueTracking:{},supplementCare:[],incubations:[],incubationDrops:[],raisingProfiles:[],eggPhotoLogs:[],incidents:[],issues:[],eggs:[],pairings:[],chicks:[],chickDeaths:[],hatchDeaths:[],turnoverDeaths:[],overviewDeathEntries:[],transfers:[],sales:[],expenses:[],manureSales:[],incubationPlans:[],eggOutcomes:[],parentBlacklist:[],prices:{1:170000,2:150000,3:130000}});
+const blank=()=>({coops:Array.from({length:1800},(_,i)=>({id:String(i+1).padStart(3,'0'),status:'Chờ đẻ',parents:'Bình thường',baseInfo:null})),dailyInputLog:{},issueTracking:{},supplementCare:[],incubations:[],incubationDrops:[],raisingProfiles:[],eggPhotoLogs:[],incidents:[],issues:[],eggs:[],pairings:[],chicks:[],chickDeaths:[],hatchDeaths:[],turnoverDeaths:[],overviewDeathEntries:[],transfers:[],sales:[],expenses:[],manureSales:[],incubationPlans:[],eggOutcomes:[],parentBlacklist:[],overviewHiddenBreedingAlerts:[],prices:{1:170000,2:150000,3:130000}});
 let db=blank();
 let incPairFilteredDate='';
 let auth=null, authApi=null, firestore=null, currentUser=null, cloudReady=false, cloudRef=null;
@@ -242,6 +242,7 @@ function normalizeDb(value){
  if(value.prices&&typeof value.prices==='object')base.prices={...base.prices,...value.prices};
  if(value.dailyInputLog&&typeof value.dailyInputLog==='object')base.dailyInputLog=value.dailyInputLog;
  if(value.issueTracking&&typeof value.issueTracking==='object')base.issueTracking=value.issueTracking;
+ base.overviewHiddenBreedingAlerts=Array.isArray(value.overviewHiddenBreedingAlerts)?value.overviewHiddenBreedingAlerts:[];
  base.coops=base.coops.map(c=>({...c,status:(typeof c.status==='string'&&c.status.trim())?c.status:'Chờ đẻ',chickCount:(c.chickCount===undefined||c.chickCount===null||c.chickCount==='')?(c.status==='Đang nuôi con'?3:0):c.chickCount,quickNotes:Array.isArray(c.quickNotes)?c.quickNotes:[],baseInfo:c.baseInfo&&typeof c.baseInfo==='object'?c.baseInfo:null}));
  if(base.coops.length!==1800){const old=new Map(base.coops.map(x=>[String(x.id).padStart(3,'0'),x]));base.coops=Array.from({length:1800},(_,i)=>old.get(String(i+1).padStart(3,'0'))||({id:String(i+1).padStart(3,'0'),status:'Chờ đẻ',parents:'Bình thường'}));}
  return base;
@@ -1140,26 +1141,29 @@ function renderBreedingAlerts(){
   const dropped=(db.incubationDrops||[]).some(d=>d.date>=start&&(d.slots||[]).map(x=>String(x).padStart(3,'0')).includes(slot));
   if(dropped&&!paired)return;
   if(paired&&paired.date>=start)return;
-  if(age>=16&&age<=18)items.push({level:age>=17?'red':'yellow',slot,date:start,text:`Tổ ${slot}: ngày ấp ${age} — kiểm tra nở và chuẩn bị ghép con`});
-  else if(age>18)items.push({level:'red',slot,date:start,text:`Tổ ${slot}: đã qua ${age} ngày ấp, chưa có xác nhận ghép — cần kiểm tra và cập nhật kết quả`});
+  if(age>=16&&age<=18)items.push({key:`inc:${slot}:${start}:due`,level:age>=17?'red':'yellow',slot,date:start,text:`Tổ ${slot}: ngày ấp ${age} — kiểm tra nở và chuẩn bị ghép con`});
+  else if(age>18)items.push({key:`inc:${slot}:${start}:overdue`,level:'red',slot,date:start,text:`Tổ ${slot}: đã qua ${age} ngày ấp, chưa có xác nhận ghép — cần kiểm tra và cập nhật kết quả`});
  });
  db.pairings.forEach(p=>{
   const age=daysBetween(p.date,todayStr);
   const slots=[...(p.slots||[])].map(x=>String(x).padStart(3,'0')).sort(numericSort);
   const firstSlot=slots[0]||'999999';
-  if(age>=3&&!p.checkDay3Done)items.push({level:age>5?'red':'yellow',slot:firstSlot,date:p.date,pair:p.id,text:`Đợt ghép ${p.date} (${slots.join(', ')||p.nests+' tổ'}): đến lịch kiểm tra sau ghép ngày 3`});
-  if(age>=5&&!p.checkDay5Done)items.push({level:'red',slot:firstSlot,date:p.date,pair:p.id,text:`Đợt ghép ${p.date} (${slots.join(', ')||p.nests+' tổ'}): đến lịch kiểm tra ưu tiên ngày 5, cần xác nhận kết quả`});
+  if(age>=3&&!p.checkDay3Done)items.push({key:`pair:${p.id}:day3`,level:age>5?'red':'yellow',slot:firstSlot,date:p.date,pair:p.id,text:`Đợt ghép ${p.date} (${slots.join(', ')||p.nests+' tổ'}): đến lịch kiểm tra sau ghép ngày 3`});
+  if(age>=5&&!p.checkDay5Done)items.push({key:`pair:${p.id}:day5`,level:'red',slot:firstSlot,date:p.date,pair:p.id,text:`Đợt ghép ${p.date} (${slots.join(', ')||p.nests+' tổ'}): đến lịch kiểm tra ưu tiên ngày 5, cần xác nhận kết quả`});
  });
  const el=$('breedingAlerts');
  if(!el)return;
+ const hidden=new Set(db.overviewHiddenBreedingAlerts||[]);
+ const visible=items.filter(x=>!hidden.has(x.key));
  items.sort((a,b)=>numericSort(a.slot||'999999',b.slot||'999999')||
   ((a.level==='red'?0:1)-(b.level==='red'?0:1))||
   String(a.date||'').localeCompare(String(b.date||'')));
- el.innerHTML=items.length
-  ?`<p class="hint"><b>${items.length}</b> nhắc nhở · Mã tổ tăng dần từ nhỏ đến lớn</p>`+
-   items.map(x=>`<div class="notice" style="border-left:4px solid ${x.level==='red'?'#c62828':'#e6a23c'};margin:7px 0"><b>${x.level==='red'?'CẦN XỬ LÝ':'SẮP ĐẾN HẠN'}</b> · ${esc(x.text)}${x.pair?` <button class="secondary" onclick="page('pairing')">Mở ghép con</button>`:''}</div>`).join('')
-  :'<p class="muted">Hiện chưa có lịch nhắc cần xử lý.</p>';
+ const sortedVisible=items.filter(x=>!hidden.has(x.key));
+ el.innerHTML=(sortedVisible.length?`<div class="row" style="justify-content:space-between;align-items:center"><p class="hint"><b>${sortedVisible.length}</b> nhắc nhở đang hiển thị · Mã tổ tăng dần</p><button type="button" class="danger miniAction" onclick="hideAllBreedingAlerts()">Xóa tất cả</button></div>`:'<p class="muted">Hiện chưa có lịch nhắc cần xử lý.</p>')+
+  sortedVisible.map(x=>`<div class="notice" style="border-left:4px solid ${x.level==='red'?'#c62828':'#e6a23c'};margin:7px 0"><b>${x.level==='red'?'CẦN XỬ LÝ':'SẮP ĐẾN HẠN'}</b> · ${esc(x.text)}${x.pair?` <button type="button" class="secondary miniAction" onclick="page('pairing')">Mở ghép con</button>`:''} <button type="button" class="secondary miniAction" data-alert-key="${encodeURIComponent(x.key)}" onclick="hideBreedingAlert(decodeURIComponent('${encodeURIComponent(x.key)}'))">Xóa nhắc</button></div>`).join('');
 }
+function hideBreedingAlert(key){if(!key)return;db.overviewHiddenBreedingAlerts=Array.isArray(db.overviewHiddenBreedingAlerts)?db.overviewHiddenBreedingAlerts:[];if(!db.overviewHiddenBreedingAlerts.includes(key))db.overviewHiddenBreedingAlerts.push(key);save();renderBreedingAlerts();}
+function hideAllBreedingAlerts(){const el=$('breedingAlerts');if(!el)return;if(!confirm('Ẩn tất cả nhắc nhở đang hiển thị ở Tổng quan? Lịch sử ấp và ghép con vẫn được giữ nguyên.'))return;const keys=[...el.querySelectorAll('button[data-alert-key]')].map(b=>{try{return decodeURIComponent(b.dataset.alertKey||'');}catch(e){return '';}}).filter(Boolean);db.overviewHiddenBreedingAlerts=Array.isArray(db.overviewHiddenBreedingAlerts)?db.overviewHiddenBreedingAlerts:[];db.overviewHiddenBreedingAlerts=[...new Set([...db.overviewHiddenBreedingAlerts,...keys])];save();renderBreedingAlerts();}
 // Đồng bộ trạng thái nghiệp vụ về Quản lý ô. Các thao tác ghi nhận ở module
 // chuyên môn là nguồn cập nhật chính, không bị cờ statusManual chặn lại.
 function syncCoopWorkflowStatus(slot,status,opts={}){
